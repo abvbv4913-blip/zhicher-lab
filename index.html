@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЖИЧЕР — Лабораторија</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263750;--muted:#91a4bd;--text:#eef5ff;--green:#20c58a;--blue:#3b9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px "Segoe UI",Arial,sans-serif;height:100vh;overflow:hidden}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#0e192a;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:1.2px}.brand span{color:var(--green)}.project{color:var(--muted);font-size:12px;margin-left:18px}
+.actions{display:flex;gap:8px;align-items:center}button{border:1px solid var(--line);background:#1a2a42;color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}button:hover{border-color:#4c719d;background:#213754}button.primary{background:var(--green);border-color:var(--green);color:#062317;font-weight:800}button.danger{color:#ff9a9a}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:230px minmax(300px,1fr) 260px}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#9fb2ca;margin:4px 0 12px}
+.search{width:100%;padding:10px;background:#0b1525;border:1px solid var(--line);border-radius:8px;color:white;margin-bottom:12px}
+.category{color:#7f97b5;font-size:11px;font-weight:700;margin:14px 0 7px;text-transform:uppercase}
+.item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:8px;cursor:grab;background:#15243a;margin-bottom:6px}
+.item:hover{border-color:#3b638d;background:#1b304c}.thumb{width:34px;height:30px;border-radius:6px;background:#263d5a;display:grid;place-items:center;font-size:17px}
+.item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.workspace{position:relative;display:flex;flex-direction:column;min-width:0;background:#0b1422}
+.toolbar{height:48px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line);background:#101d30}
+.toolbar .hint{margin-left:auto;color:var(--muted);font-size:11px}
+.stage{position:relative;flex:1;overflow:hidden;background-color:#0c1727;background-image:radial-gradient(#29405b 1px,transparent 1px);background-size:22px 22px}
+#board{width:100%;height:100%;display:block;touch-action:none}
+.component{cursor:move}.component.selected .body{stroke:#42d9a5;stroke-width:2.5}
+.pin{cursor:crosshair;stroke:#08111e;stroke-width:2}.pin:hover{stroke:#fff;stroke-width:3}
+.wire{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}.wire:hover{stroke-width:5}
+.bottom{height:35px;background:#101d30;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;color:var(--muted);font-size:11px;justify-content:space-between}
+.propempty{color:#8095af;line-height:1.6;font-size:12px}
+.prop label{display:block;color:#91a4bd;font-size:11px;margin:13px 0 5px}.prop input,.prop select{width:100%;padding:8px;background:#0b1525;border:1px solid var(--line);border-radius:7px;color:white}
+.prop .full{width:100%;margin-top:10px}
+.status{margin-top:12px;padding:10px;border-radius:8px;background:#0b1525;color:#9fb2ca;font-size:11px;line-height:1.5}
+#toast{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#1c344e;border:1px solid #42688d;border-radius:9px;display:none;z-index:5}
+@media(max-width:850px){main{grid-template-columns:175px minmax(250px,1fr)}aside.right{display:none}.item{font-size:12px}header{padding:0 9px}.project{display:none}.actions button{padding:7px;font-size:11px}}
+@media(max-width:560px){main{grid-template-columns:125px minmax(200px,1fr)}aside{padding:8px}.item{padding:6px;gap:5px}.thumb{width:26px}.toolbar{overflow:auto}.brand{font-size:12px}}
+
+#simModal{position:fixed;inset:0;z-index:20;background:#07101df2;display:none;overflow:auto;padding:18px}
+.simShell{max-width:1180px;margin:auto;background:#101d30;border:1px solid #304762;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}
+.simHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #2b405b}
+.simHead h2{font-size:17px;margin:0}.simBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:14px;padding:14px}
+.treePanel,.telemetry{background:#0b1627;border:1px solid #263c57;border-radius:12px;padding:12px}
+#treeCanvas{display:block;width:100%;height:390px;border-radius:9px;background:#b8d9e8}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.metric{background:#172840;border:1px solid #2b405b;border-radius:9px;padding:10px}
+.metric small{display:block;color:#9bb0ca;font-size:10px;text-transform:uppercase}.metric b{font-size:20px;display:block;margin-top:4px}
+.simControls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.simLog{height:130px;overflow:auto;background:#07111f;border:1px solid #263c57;border-radius:8px;padding:9px;color:#a9bfd8;font-size:11px;line-height:1.6;margin-top:10px}
+.simState{padding:10px;border-radius:9px;background:#172840;border:1px solid #304762;margin:8px 0;font-size:12px;line-height:1.5}
+.simState.good{border-color:#188e67;color:#8df0c5}.simState.bad{border-color:#a64a4a;color:#ffb2b2}.simState.warn{border-color:#9b7935;color:#ffda91}
+@media(max-width:760px){#simModal{padding:6px}.simBody{grid-template-columns:1fr}.simHead{align-items:flex-start}.simHead h2{font-size:14px}#treeCanvas{height:300px}}
+
+
+:root{--bg:#fdfcf9;--panel:#fff;--panel2:#f3f1ec;--line:#e6e3da;--muted:#6f6c62;--text:#23221e;--green:#d9a912;--blue:#3b9cff;--y:#f5cf4a}
+body,header,aside,.toolbar,.bottom,.workspace,.status,.search,.prop input,.prop select,.item,.thumb,#toast,.simShell,.treePanel,.telemetry,.metric,.simLog,.simState{background:var(--panel);color:var(--text);border-color:var(--line)}
+header,.toolbar,.bottom,aside.right,.status,.item,.metric{background:#faf8f3}
+.stage{background-color:#fdfcf9;background-image:radial-gradient(#d8d4c6 1px,transparent 1px)}
+button{background:#fff;color:var(--text);border-color:var(--line)}button:hover{background:#f3f1ec;border-color:#cfc9b8}
+button.primary,#testBtn,#runSim{background:var(--y);border-color:var(--y);color:#23221e;font-weight:700}
+.brand{text-decoration:none;color:var(--text);font-size:16px;letter-spacing:.14em}.brand span{color:#d9a912}
+h3,.category,.item small,.propempty,.prop label,.toolbar .hint,.project,.bottom,.metric small{color:var(--muted)}
+.item:hover{background:#fcf0c2;border-color:#f1e0a0}.thumb{background:#f3f1ec}
+.component.selected .body{stroke:#d9a912}.pin{stroke:#fff}
+#simModal{background:#23221ecc}.simState.good{background:#fcf0c2;border-color:#f1e0a0;color:#4a3d0a}.simState.warn{background:#fff3e0;color:#7a4b00}
+.simLog,#prog{background:#faf8f3!important;color:#23221e!important}
+#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:var(--muted)}
+#empty div{background:#fffefb;border:1px dashed #cfc9b8;border-radius:16px;padding:26px 34px;pointer-events:auto;max-width:320px}
+#empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:drop-shadow(0 2px 6px #23221e1f)}.toolbar{overflow-x:auto}
+#simParts,#simParts *,.simLog,.simLog *{color:#4a473f!important}#mPump{color:#23221e!important}.metric b{color:#23221e}.simHead{border-bottom-color:#e6e3da!important}.treePanel,.telemetry{border-color:#e6e3da}
+</style>
+</head>
+<body>
+<header>
+ <div><a class="brand" href="zhicher.html" title="Назад на почетна">ЖИ<span>Ч</span>ЕР</a><span class="project">Лабораторија · Нов проект</span></div>
+ <div class="actions">
+  <button id="newBtn">＋ Нов</button><button id="saveBtn">Зачувај</button><button id="loadBtn">Отвори</button>
+  <button class="primary" id="testBtn">▶ Тестирај</button>
+ </div>
+</header>
+<main>
+<aside>
+ <h3>Компоненти</h3>
+ <input class="search" id="search" placeholder="Барај компонента...">
+ <div id="library"></div>
+</aside>
+<section class="workspace">
+ <div class="toolbar">
+  <button id="undoBtn" title="Назад (Ctrl+Z)">←</button><button id="redoBtn" title="Напред (Ctrl+Y)">→</button><button id="selectTool">↖ Избери</button><button id="wireTool">⌁ Жица</button><button id="rotateBtn">⟳ Ротирај</button><button id="deleteBtn" class="danger">⌫ Избриши</button>
+  <button id="zoomOut">−</button><button id="zoomIn">＋</button><button id="fitBtn">Центрирај</button>
+  <span class="hint" id="toolHint">Влечи компоненти · жица: клик на два пина</span>
+ </div>
+ <div class="stage" id="stage">
+  <svg id="board" xmlns="http://www.w3.org/2000/svg">
+   <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#29405b"/></pattern></defs>
+   <rect width="100%" height="100%" fill="url(#dots)"/>
+   <g id="viewport"><g id="parts"></g><g id="wires"></g><g id="temp"></g></g>
+  </svg>
+  <div id="empty"><div><b>Празна работна површина</b>Кликни компонента од лево или вчитај готов пример.<br><br><button id="exBtn2" class="primary">✨ Вчитај пример</button></div></div><div id="toast"></div>
+ </div>
+ <div class="bottom"><span id="counts">0 компоненти · 0 жици</span><span>ЖИЧЕР · работна површина</span></div>
+</section>
+<aside class="right">
+ <h3>Својства</h3>
+ <div id="properties" class="propempty">Избери компонента за да ги видиш нејзините својства.</div>
+ <div class="status"><b>Брз водич</b><br>1. Влечи компонента од лево.<br>2. Избери „Жица“ и кликни два пина.<br>3. Двоклик на жица ја брише.<br>4. Тестирај кога си готов.<br><br><button id="exBtn" style="width:100%">✨ Вчитај пример</button></div>
+</aside>
+</main>
+
+
+<div id="simModal" role="dialog" aria-modal="true" aria-label="Tree system simulation">
+ <div class="simShell">
+  <div class="simHead">
+   <div><h2>🌳 ЖИЧЕР — Симулација на дрво</h2><div style="color:#91a4bd;font-size:11px;margin-top:4px">Резултат од електронскиот систем што го изработи</div></div>
+   <button id="closeSim">✕ Затвори</button>
+  </div>
+  <div class="simBody">
+   <div class="treePanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Околина на растението</b><span id="simDayLabel" style="color:#9bb0ca;font-size:11px">Day 0</span></div>
+    <canvas id="treeCanvas" width="900" height="520"></canvas>
+    <div class="metrics">
+     <div class="metric"><small>Влага во почва</small><b id="mMoisture">60%</b></div>
+     <div class="metric"><small>Здравје</small><b id="mHealth">100%</b></div>
+     <div class="metric"><small>Раст</small><b id="mGrowth">5%</b></div>
+     <div class="metric"><small>Активни уреди</small><b id="mPump">нема</b></div><div class="metric"><small>Температура</small><b id="mTemp">23°C</b></div><div class="metric"><small>Светлина</small><b id="mLight">55%</b></div><div class="metric"><small>Резервоар</small><b id="mTank">100%</b></div>
+    </div>
+    <div class="simControls">
+     <button class="primary" id="runSim">▶ Старт</button><button id="stepSim">＋ 1 ден</button><button id="pauseSim">Ⅱ Пауза</button><button id="feedSim">🌿 Ѓубри</button><button id="resetSim">↺ Рестарт</button>
+    </div>
+   </div>
+   <div class="telemetry">
+    <b>Дијагностика</b>
+    <div id="simVerdict" class="simState warn">Проверка на колото...</div>
+    <div id="simParts" style="font-size:11px;color:#a9bfd8;line-height:1.8"></div>
+    <div class="simState" style="margin-top:12px"><b>Програма за контролерот</b><br>
+<textarea id="prog" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:6px;background:#07111d;color:#7dffc4;border:1px solid #2a4a6a;border-radius:8px;padding:8px;font:13px Consolas,monospace">if moisture < 35 then GPIO26 on</textarea>
+<small>Едно правило по ред: if moisture|temp|light|level &lt; или &gt; број then ПИН on|off. Сензорот чита само ако е напојуван и поврзан. Пример: if temp &gt; 28 then GPIO25 on</small></div>
+<b style="display:block;margin-top:14px">Дневник</b>
+    <div id="simLog" class="simLog">Simulation is ready.</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const catalog=[
+ {cat:'Контролери',items:[
+  ['ESP32 DevKit','🧠',['3V3','GND','VIN','GPIO34','GPIO35','GPIO26','GPIO27','GPIO25','GPIO14','GPIO12','GPIO13','GPIO23']],
+  ['Arduino Uno','🔷',['5V','GND','3.3V','A0','A1','A2','D2','D3','D4','D5','D6','D7']],
+  ['Arduino Nano','🔹',['5V','GND','VIN','A0','A1','D2','D3','D4','D5']]
+ ]},
+ {cat:'Сензори',items:[
+  ['Soil Moisture Sensor','🌱',['VCC','GND','AO','DO']],
+  ['DHT22 Temperature','🌡️',['VCC','DATA','GND']],
+  ['Light Sensor (LDR)','☀️',['VCC','GND','AO']],
+  ['Water Level Sensor','💧',['VCC','GND','SIG']],
+  ['pH Sensor Module','🧪',['VCC','GND','PO']]
+ ]},
+ {cat:'Уреди',items:[
+  ['Relay Module','🔀',['VCC','GND','IN','COM','NO','NC']],
+  ['DC Water Pump','🚿',['+','−']],
+  ['Solenoid Valve','🚰',['+','−']],
+  ['DC Fan','🌀',['+','−']],
+  ['Servo Motor','⚙️',['VCC','GND','SIG']]
+ ]},
+ {cat:'Напојување и електроника',items:[
+  ['Battery 9V','🔋',['+','−']],['Breadboard','▦',['+','−','a','b','c','d','e','f','g','h','i','j']],
+  ['LED','💡',['A','K']],['Resistor','〰️',['1','2']],['Capacitor','▤',['+','−']],
+  ['NPN Transistor','◁',['B','C','E']]
+ ]},
+ {cat:'Екрани и контроли',items:[
+  ['OLED Display','▣',['VCC','GND','SDA','SCL']],['LCD 16x2','📟',['VCC','GND','SDA','SCL']],
+  ['Push Button','🔘',['1','2']],['Buzzer','🔔',['+','−']]
+ ]}
+];
+const $=id=>document.getElementById(id), board=$('board'), viewport=$('viewport'), partsG=$('parts'), wiresG=$('wires'), tempG=$('temp');
+let parts=[],wires=[],selected=null,wireStart=null,tool='select',zoom=1,offset={x:0,y:0},drag=null,uid=1;
+const colors=['#4ba3ff','#f4c15d','#31d6a0','#ed8aa9','#bd9aff'];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
+function renderLibrary(filter=''){
+ $('library').innerHTML='';
+ catalog.forEach(group=>{
+  const items=group.items.filter(x=>x[0].toLowerCase().includes(filter.toLowerCase()));
+  if(!items.length)return;
+  const h=document.createElement('div');h.className='category';h.textContent=group.cat;$('library').append(h);
+  items.forEach(item=>{const d=document.createElement('div');d.className='item';d.draggable=true;d.innerHTML=`<div class="thumb">${item[1]}</div><div>${esc(item[0])}<small>${item[2].length} приклучоци</small></div>`;
+   d.addEventListener('dragstart',e=>e.dataTransfer.setData('component',item[0]));d.addEventListener('click',()=>addPart(item[0],430,260));$('library').append(d);
+  });
+ });
+}
+function spec(name){for(const c of catalog)for(const x of c.items)if(x[0]===name)return x;return null}
+function svg(tag,attrs={},parent){let el=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(parent)parent.append(el);return el}
+function addPart(name,x,y){
+ const s=spec(name);if(!s)return;const p={id:uid++,name,emoji:s[1],pins:s[2],x,y,rot:0};parts.push(p);selected=p.id;draw();toast(name+' added');
+}
+function partSize(p){return {w:Math.max(116,Math.min(180,p.pins.length*15+25)),h:76}}
+function pinPos(p,index){const {w,h}=partSize(p),cols=Math.min(p.pins.length,6),row=Math.floor(index/cols),col=index%cols;
+ let px=12+col*(w-24)/Math.max(1,cols-1),py=row===0?0:h;
+ const a=p.rot*Math.PI/180,cx=w/2,cy=h/2,dx=px-cx,dy=py-cy;
+ return {x:p.x-w/2+cx+dx*Math.cos(a)-dy*Math.sin(a),y:p.y-h/2+cy+dx*Math.sin(a)+dy*Math.cos(a)};
+}
+function draw(){
+ partsG.innerHTML='';wiresG.innerHTML='';tempG.innerHTML='';
+ wires.forEach((w,i)=>{const a=findPin(w.a),b=findPin(w.b);if(!a||!b)return;const u=outward(w.a),v=outward(w.b);
+  const path=svg('path',{d:`M${a.x},${a.y} C${a.x+u.x},${a.y+u.y} ${b.x+v.x},${b.y+v.y} ${b.x},${b.y}`,class:'wire',stroke:w.color},wiresG);
+  path.addEventListener('dblclick',e=>{e.stopPropagation();wires.splice(i,1);draw()})});
+ parts.forEach(p=>{
+  const {w,h}=partSize(p),g=svg('g',{class:'component'+(selected===p.id?' selected':''),transform:`translate(${p.x-w/2} ${p.y-h/2}) rotate(${p.rot} ${w/2} ${h/2})`,'data-id':p.id},partsG);
+  let fill=/ESP32|Arduino/.test(p.name)?'#fcf0c2':p.name.includes('Breadboard')?'#f3f1ec':'#ffffff';
+  svg('rect',{x:0,y:0,width:w,height:h,rx:9,fill,stroke:selected===p.id?'#d9a912':'#cfc9b8','stroke-width':selected===p.id?2.5:1.4,class:'body'},g);
+  svg('text',{x:w/2,y:24,'text-anchor':'middle','font-size':17},g).textContent=p.emoji;
+  svg('text',{x:w/2,y:43,'text-anchor':'middle','font-size':10,fill:'#23221e','font-weight':'700'},g).textContent=p.name;
+  const cols=Math.min(p.pins.length,6);
+  p.pins.forEach((pin,i)=>{const row=Math.floor(i/cols),col=i%cols,px=12+col*(w-24)/Math.max(1,cols-1),py=row===0?0:h;
+   const cy=py===0?0:h;const c=svg('circle',{cx:px,cy,r:5,fill:wireStart&&wireStart.part===p.id&&wireStart.pin===pin?'#ff5f83':'#f5c95d',class:'pin','data-part':p.id,'data-pin':pin},g);
+   const ty=cy===0?13:h-9;svg('text',{x:px,y:ty,'text-anchor':'middle','font-size':8,fill:'#6f6c62','pointer-events':'none'},g).textContent=pin;
+  });
+  g.addEventListener('pointerdown',e=>{if(e.target.classList.contains('pin'))return;e.stopPropagation();selected=p.id;if(tool==='select'){drag={id:p.id,start:screenToWorld(e),orig:{x:p.x,y:p.y}};board.setPointerCapture(e.pointerId)}draw()});
+  g.addEventListener('click',e=>{if(e.target.classList.contains('pin')){e.stopPropagation();handlePin(e.target)}});
+ });
+ dangers().forEach(k=>{const q=findPin(k);if(q)svg('text',{x:q.x,y:q.y+8,'text-anchor':'middle','font-size':28,'pointer-events':'none'},tempG).textContent='🔥'});
+ updateCounts();updateProps();if(!drag)record();
+}
+function outward(key){const [id,pin]=key.split(':'),p=parts.find(x=>x.id===+id),row=Math.floor(p.pins.indexOf(pin)/Math.min(p.pins.length,6)),a=p.rot*Math.PI/180,d=row===0?-50:50;return {x:-d*Math.sin(a),y:d*Math.cos(a)}}
+let past=[],future=[],current=null;
+const snapshot=()=>JSON.stringify({parts,wires});
+function record(){const now=snapshot();if(now===current)return;if(current!==null){past.push(current);if(past.length>100)past.shift()}current=now;future=[];historyButtons()}
+function historyButtons(){$('undoBtn').disabled=!past.length;$('redoBtn').disabled=!future.length}
+function travel(from,to){if(!from.length)return;to.push(current);current=from.pop();({parts,wires}=JSON.parse(current));selected=null;wireStart=null;drag=null;draw();historyButtons()}
+function findPin(key){let [id,pin]=key.split(':');let p=parts.find(x=>x.id===+id);if(!p)return null;let i=p.pins.indexOf(pin);return i<0?null:pinPos(p,i)}
+function handlePin(el){const id=+el.dataset.part,pin=el.dataset.pin;if(tool!=='wire'&&!wireStart){selected=id;draw();return}
+ if(!wireStart){wireStart={part:id,pin};draw();toast('Сега избери втор пин');return}
+ if(wireStart.part===id&&wireStart.pin===pin){wireStart=null;draw();return}
+ const key1=wireStart.part+':'+wireStart.pin,key2=id+':'+pin;
+ if(!wires.some(w=>(w.a===key1&&w.b===key2)||(w.a===key2&&w.b===key1))){wires.push({a:key1,b:key2,color:colors[wires.length%colors.length]});}
+ wireStart=null;draw();
+}
+function screenToWorld(e){const r=board.getBoundingClientRect();return {x:(e.clientX-r.left-offset.x)/zoom,y:(e.clientY-r.top-offset.y)/zoom}}
+board.addEventListener('pointermove',e=>{if(drag){const q=screenToWorld(e);let p=parts.find(x=>x.id===drag.id);p.x=drag.orig.x+q.x-drag.start.x;p.y=drag.orig.y+q.y-drag.start.y;draw()}});
+board.addEventListener('pointerup',()=>{drag=null;record()});
+$('stage').addEventListener('dragover',e=>e.preventDefault());
+$('stage').addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer.getData('component');if(!name)return;const r=board.getBoundingClientRect();addPart(name,(e.clientX-r.left-offset.x)/zoom,(e.clientY-r.top-offset.y)/zoom)});
+function setTool(t){tool=t;wireStart=null;$('selectTool').style.borderColor=t==='select'?'var(--green)':'var(--line)';$('wireTool').style.borderColor=t==='wire'?'var(--green)':'var(--line)';$('toolHint').textContent=t==='wire'?'Click a start pin, then a destination pin':'Drag components to move · select pins to inspect'}
+$('selectTool').onclick=()=>setTool('select');$('wireTool').onclick=()=>setTool('wire');
+$('rotateBtn').onclick=()=>{let p=parts.find(x=>x.id===selected);if(p){p.rot=(p.rot+90)%360;draw()}else toast('Select a component first')};
+function deleteSelected(){if(!selected)return;parts=parts.filter(p=>p.id!==selected);wires=wires.filter(w=>!w.a.startsWith(selected+':')&&!w.b.startsWith(selected+':'));selected=null;draw()}
+$('deleteBtn').onclick=deleteSelected;
+$('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);applyZoom()};$('zoomOut').onclick=()=>{zoom=Math.max(.45,zoom/1.15);applyZoom()};$('fitBtn').onclick=()=>{zoom=1;offset={x:0,y:0};applyZoom()};
+function applyZoom(){viewport.setAttribute('transform',`translate(${offset.x} ${offset.y}) scale(${zoom})`)}
+function updateCounts(){$('counts').textContent=`${parts.length} компоненти · ${wires.length} жици`}
+function updateProps(){const p=parts.find(x=>x.id===selected),box=$('properties');if(!p){box.className='propempty';box.textContent='Избери компонента за да ги видиш нејзините својства.';return}
+ box.className='prop';box.innerHTML=`<b>${p.emoji} ${esc(p.name)}</b><label>Component ID</label><input value="${p.id}" disabled><label>Position X</label><input id="px" type="number" value="${Math.round(p.x)}"><label>Position Y</label><input id="py" type="number" value="${Math.round(p.y)}"><label>Rotation</label><select id="rot"><option ${p.rot===0?'selected':''}>0</option><option ${p.rot===90?'selected':''}>90</option><option ${p.rot===180?'selected':''}>180</option><option ${p.rot===270?'selected':''}>270</option></select><label>Connection pins</label><div style="color:#b9c9dc;font-size:11px;line-height:1.8">${p.pins.map(esc).join(' · ')}</div><button class="full" id="applyProp">Apply properties</button><button class="full danger" id="removeProp">Delete component</button>`;
+ $('applyProp').onclick=()=>{p.x=Number($('px').value);p.y=Number($('py').value);p.rot=Number($('rot').value);draw()};$('removeProp').onclick=deleteSelected;
+}
+$('search').addEventListener('input',e=>renderLibrary(e.target.value));
+$('saveBtn').onclick=()=>{
+ const data={version:1,parts,wires,uid};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='my-tree-lab-project.json';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Project file downloaded');
+};
+$('loadBtn').onclick=()=>{
+ const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=()=>{
+  const f=i.files&&i.files[0];if(!f)return;
+  if(f.size>2*1024*1024){toast('Project file is too large (max 2 MB)');return}
+  const r=new FileReader();
+  r.onload=()=>{
+   try{
+    const d=JSON.parse(r.result);
+    if(!d||d.version!==1||!Array.isArray(d.parts)||!Array.isArray(d.wires)||d.parts.length>300||d.wires.length>1500)throw Error('Invalid structure');
+    const validParts=[],ids=new Set();
+    for(const raw of d.parts){
+     if(!raw||!Number.isSafeInteger(raw.id)||raw.id<1||ids.has(raw.id)||!spec(raw.name))throw Error('Invalid component');
+     if(!Number.isFinite(raw.x)||!Number.isFinite(raw.y)||Math.abs(raw.x)>100000||Math.abs(raw.y)>100000||![0,90,180,270].includes(raw.rot))throw Error('Invalid position');
+     const item=spec(raw.name);
+     validParts.push({id:raw.id,name:item[0],emoji:item[1],pins:[...item[2]],x:raw.x,y:raw.y,rot:raw.rot});
+     ids.add(raw.id);
+    }
+    const validWires=[],seen=new Set();
+    const pinExists=key=>{
+     if(typeof key!=='string')return false;
+     const ix=key.indexOf(':');if(ix<1)return false;
+     const id=Number(key.slice(0,ix)),pin=key.slice(ix+1);
+     const part=validParts.find(x=>x.id===id);
+     return !!part&&part.pins.includes(pin);
+    };
+    for(const raw of d.wires){
+     if(!raw||!pinExists(raw.a)||!pinExists(raw.b)||raw.a===raw.b)continue;
+     const pair=[raw.a,raw.b].sort().join('|');if(seen.has(pair))continue;seen.add(pair);
+     validWires.push({a:raw.a,b:raw.b,color:/^#[0-9a-fA-F]{6}$/.test(raw.color||'')?raw.color:'#4ba3ff'});
+    }
+    parts=validParts;wires=validWires;uid=Math.max(Number.isSafeInteger(d.uid)?d.uid:1,...validParts.map(x=>x.id+1),1);
+    selected=null;wireStart=null;draw();toast('Проектот е вчитан');
+   }catch(e){toast('Invalid or unsupported project file')}
+  };
+  r.onerror=()=>toast('Could not read the project file');
+  r.readAsText(f);
+ };
+ i.click();
+};
+$('newBtn').onclick=()=>{if(confirm('Нов проект? Незачуваните промени ќе се изгубат.')){parts=[];wires=[];selected=null;uid=1;draw()}};
+
+function net(start){const seen=new Set([start]);for(const x of seen)for(const w of wires){if(w.a===x)seen.add(w.b);if(w.b===x)seen.add(w.a)}return seen}
+function hasWire(a,b){return net(a).has(b)}
+function keys(rx,pin){return parts.filter(p=>rx.test(p.name)).flatMap(p=>p.pins.filter(x=>pin.test(x)).map(x=>p.id+':'+x))}
+function dangers(){
+ const bad=new Set(),B=/ESP32|Arduino/,S=/Moisture|DHT22|LDR|Level|pH/;
+ const rule=(a,b)=>a.forEach(x=>{const n=net(x);b.forEach(y=>{if(x!==y&&n.has(y)){bad.add(x);bad.add(y)}})});
+ const low=keys(B,/^(3V3|3\.3V)$/),high=keys(B,/^(5V|VIN)$/),bat=keys(/Battery/,/^\+$/),sig=keys(B,/^(GPIO\d+|A\d|D\d)$/);
+ const supply=[...low,...high,...bat],gnd=[...keys(B,/^GND$/),...keys(/Battery/,/^−$/)];
+ rule(supply,gnd);rule(low,high);rule(bat,[...low,...high]);rule(sig,[...supply,...gnd]);
+ rule(keys(/Pump|Solenoid|Fan/,/./),[...sig,...low,...high]);
+ rule(keys(/^LED$/,/^A$/),[...sig,...supply]);
+ rule(keys(S,/^VCC$/),[...bat,...gnd]);rule(keys(S,/^GND$/),supply);
+ rule(keys(/Relay/,/^VCC$/),[...bat,...gnd]);rule(keys(/Relay/,/^GND$/),supply);
+ return [...bad];
+}
+const BOARD=/ESP32|Arduino/,SENS={'Soil Moisture Sensor':['moisture',['AO','DO']],'DHT22 Temperature':['temp',['DATA']],'Light Sensor (LDR)':['light',['AO']],'Water Level Sensor':['level',['SIG']]};
+const RULE=/^if\s+(moisture|temp|light|level)\s*([<>])\s*(\d+(?:\.\d+)?)\s+then\s+(\w+)\s+(on|off)$/i;
+const ENV0={moisture:50,temp:23,light:55,level:100};
+const K=(p,pin)=>p.id+':'+pin,byId=id=>parts.find(p=>p.id===+id);
+function reach(start,extra){const seen=new Set([start]),all=wires.map(w=>[w.a,w.b]).concat(extra);for(const x of seen)for(const [a,b] of all){if(a===x)seen.add(b);if(b===x)seen.add(a)}return seen}
+const hasSrc=(set,on)=>[...set].some(k=>{const [i,pin]=k.split(':'),p=byId(i);return p&&((BOARD.test(p.name)&&(/^(3V3|3\.3V|5V|VIN)$/.test(pin)||on.has(k)))||(/Battery/.test(p.name)&&pin==='+'))});
+const hasGnd=set=>[...set].some(k=>{const [i,pin]=k.split(':'),p=byId(i);return p&&((BOARD.test(p.name)&&pin==='GND')||(/Battery/.test(p.name)&&pin==='−'))});
+function systemState(env,program){
+ const board=parts.find(p=>BOARD.test(p.name)),on=new Set(),read={},errors=[],edges=[],active=[];
+ if(!board)return {board,on,read,errors:['Add an ESP32 or Arduino controller.'],active,unwired:[]};
+ const unwired=[];
+ parts.forEach(p=>{const s=SENS[p.name];if(!s)return;
+  const pw=hasSrc(reach(K(p,'VCC'),[]),on)&&hasGnd(reach(K(p,'GND'),[]));
+  const wired=s[1].some(sig=>[...reach(K(p,sig),[])].some(k=>{const [i,pin]=k.split(':');return +i===board.id&&!/^(GND|3V3|3\.3V|5V|VIN)$/.test(pin)}));
+  if(pw&&wired){if(!(s[0] in read))read[s[0]]=env[s[0]]}else unwired.push(p.name+' is not powered correctly or its signal pin is not wired to the controller.');
+ });
+ program.split('\n').map(l=>l.trim()).filter(Boolean).forEach(line=>{
+  const m=line.match(RULE);if(!m){errors.push('Invalid rule: '+line);return}
+  const pin=board.pins.find(x=>x.toLowerCase()===m[4].toLowerCase());if(!pin){errors.push('The controller has no pin '+m[4]+'.');return}
+  if(!(m[1] in read))return;
+  const v=read[m[1]],lim=+m[3];
+  if(m[2]==='<'?v<lim:v>lim)m[5].toLowerCase()==='on'?on.add(K(board,pin)):on.delete(K(board,pin));
+ });
+ parts.filter(p=>p.name==='Resistor').forEach(p=>edges.push([K(p,'1'),K(p,'2')]));
+ for(let pass=0;pass<2;pass++){
+  parts.forEach(p=>{
+   if(p.name==='NPN Transistor'&&hasSrc(reach(K(p,'B'),edges),on))edges.push([K(p,'C'),K(p,'E')]);
+   if(p.name==='Relay Module'&&hasSrc(reach(K(p,'VCC'),[]),on)&&hasGnd(reach(K(p,'GND'),[]))&&hasSrc(reach(K(p,'IN'),edges),on))edges.push([K(p,'COM'),K(p,'NO')]);
+  });
+ }
+ const loads={'DC Water Pump':['+','−'],'Solenoid Valve':['+','−'],'DC Fan':['+','−'],'LED':['A','K'],'Buzzer':['+','−']};
+ parts.forEach(p=>{const l=loads[p.name];if(l&&hasSrc(reach(K(p,l[0]),edges),on)&&hasGnd(reach(K(p,l[1]),edges)))active.push(p.name)});
+ return {board,on,read,errors,active,unwired};
+}
+function evaluateCircuit(){
+ const st=systemState(ENV0,$('prog').value),checks=[...st.errors,...st.unwired];
+ const danger=dangers().length>0;
+ if(st.board&&!parts.some(p=>/Pump|Solenoid|Fan|LED|Buzzer/.test(p.name)))checks.push('Add something to control (pump, valve, fan or LED).');
+ if(danger)checks.unshift('🔥 Опасен спој! Провери ги означените пинови.');
+ return {complete:checks.length===0,danger,checks};
+}
+let sim=null,simTimer=null;
+function logSim(message){const box=$('simLog');const line=document.createElement('div');line.textContent='› '+message;box.append(line);box.scrollTop=box.scrollHeight}
+function showSimulation(){
+ const result=evaluateCircuit();
+ if(result.danger){draw();toast('🔥 Опасен спој! Поправи го пред тестирање.');return}
+ sim={day:0,moisture:60,temp:23,light:55,tank:100,health:100,growth:5,food:70,pump:false,active:[],last:'',running:false,weather:'⛅',result};
+ $('simModal').style.display='block';$('simLog').innerHTML='';
+ const verdict=$('simVerdict');verdict.className='simState '+(result.complete?'good':'warn');
+ verdict.innerHTML=result.complete?'<b>✓ Колото е во ред</b><br>Сензорите се напојувани и поврзани, а програмата е валидна.':'<b>⚠ Пронајдени проблеми</b><br>Симулацијата работи, но системот можеби нема да се однесува како што сакаш.';
+ $('simParts').innerHTML=`${parts.length} компоненти · ${wires.length} жици<br><br>${result.checks.map(x=>'• '+esc(x)).join('<br>')||'• Нема проблеми.'}`;
+ logSim(result.complete?'Колото и програмата се во ред.':'Колото или програмата имаат проблеми.');
+ logSim('Притисни Старт или + 1 ден.');
+drawTreeSim();updateSimMetrics();
+}
+function drawTreeSim(){
+ const canvas=$('treeCanvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,g=h*.66;
+ const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#7fc4e8');sky.addColorStop(1,'#d8eff7');ctx.fillStyle=sky;ctx.fillRect(0,0,w,g);
+ ctx.fillStyle='#765033';ctx.fillRect(0,g,w,h-g);ctx.fillStyle='#4f9c48';ctx.fillRect(0,g-8,w,14);
+ ctx.fillStyle='#f7df8c';ctx.beginPath();ctx.arc(90,75,34,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.lineCap='round';ctx.lineWidth=Math.max(4,sim.growth*.22);ctx.beginPath();ctx.moveTo(w/2,g);ctx.lineTo(w/2,g-sim.growth*2.2);ctx.stroke();
+ function branch(x,y,len,a,depth){if(depth<=0)return;let x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;ctx.lineWidth=Math.max(1,depth*1.6);ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();branch(x2,y2,len*.72,a-.55,depth-1);branch(x2,y2,len*.72,a+.55,depth-1);if(depth===1&&sim.health>0){ctx.fillStyle=sim.health>55?'#258d45':'#a78b36';ctx.beginPath();ctx.arc(x2,y2,8+sim.growth*.08,0,Math.PI*2);ctx.fill()}}
+ const top=g-sim.growth*2.2;branch(w/2,top,Math.max(20,sim.growth*1.25),-2.1,4);branch(w/2,top,Math.max(20,sim.growth*1.25),-1.05,4);
+ ctx.fillStyle='#4b3020';ctx.fillRect(w/2-5,g,10,sim.health>0?0:2);
+ ctx.strokeStyle='#e0bd8a';const root=(x,y,len,a,d)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;ctx.lineWidth=d*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();if(d>1){root(x2,y2,len*.75,a-.5,d-1);root(x2,y2,len*.75,a+.5,d-1)}};
+ [.6,1.57,2.54].forEach(a=>root(w/2,g+6,15+sim.growth*.4,a,sim.growth>40?4:3));
+ if(sim.health<=0){ctx.fillStyle='#41291c';ctx.font='bold 30px Segoe UI';ctx.textAlign='center';ctx.fillText('🌳 Дрвото се исуши',w/2,70)}
+ if(sim.pump&&sim.health>0){ctx.fillStyle='#1b9de0';ctx.font='bold 17px Segoe UI';ctx.textAlign='left';ctx.fillText('💧 Полевање...',24,h-25)}
+}
+function updateSimMetrics(){
+ $('simDayLabel').textContent='Ден '+sim.day;$('mMoisture').textContent=Math.round(sim.moisture)+'%';$('mHealth').textContent=Math.round(sim.health)+'%';$('mGrowth').textContent=Math.round(sim.growth)+'%';$('mPump').textContent=sim.active.length?sim.active.join(', '):'нема';$('mTemp').textContent=Math.round(sim.temp)+'°C';$('mLight').textContent=Math.round(sim.light)+'%';$('mTank').textContent=Math.round(sim.tank)+'%';
+ $('mPump').style.color=sim.active.length?'#54e4ad':'#c6d5e8';$('mPump').style.fontSize='13px';
+}
+function simStep(){
+ if(!sim)return;
+ if(sim.health<=0||sim.growth>=100){stopSim();return}
+ sim.day++;sim.food=Math.max(0,sim.food-1.5);const r=Math.random();sim.weather=r<.32?'☀️':r<.48?'🌧️':'⛅';
+ const st=systemState({moisture:sim.moisture,temp:sim.temp,light:sim.light,level:sim.tank},$('prog').value);
+ const has=n=>st.active.includes(n);
+ sim.active=st.active;sim.pump=has('DC Water Pump');
+ const key=st.active.join(', ');
+ if(key!==sim.last){logSim('Ден '+sim.day+': '+(key?'active → '+key:'сè е исклучено')+'.');sim.last=key}
+ let water=0;
+ if(has('DC Water Pump')&&sim.tank>0){water+=28;sim.tank-=6}
+ if(has('Solenoid Valve')&&sim.tank>0){water+=15;sim.tank-=3}
+ if(sim.tank<=0&&(has('DC Water Pump')||has('Solenoid Valve'))&&sim.day%4===0)logSim('Ден '+sim.day+': резервоарот е празен!');
+ sim.tank=Math.max(0,sim.tank);
+ const amb=sim.weather==='☀️'?31:sim.weather==='🌧️'?17:23;
+ sim.temp+=(amb-sim.temp)*.5-(has('DC Fan')?6:0);sim.temp=Math.max(0,Math.min(45,sim.temp));
+ sim.light=(sim.weather==='☀️'?85:sim.weather==='🌧️'?35:55)+(has('LED')?25:0);
+ sim.moisture+=(sim.weather==='☀️'?-7:sim.weather==='🌧️'?12:-3)-(sim.temp>30?3:0)+water;
+ sim.moisture=Math.max(0,Math.min(100,sim.moisture));
+ const okW=sim.moisture>=30&&sim.moisture<=80,okT=sim.temp>=12&&sim.temp<=32,okL=sim.light>=40,suitable=okW&&okT&&okL;
+ sim.health=Math.max(0,Math.min(100,sim.health+(suitable?2.5:(sim.moisture<15||sim.moisture>92||sim.temp>38||sim.temp<3)?-9:-4)));
+ if(suitable&&sim.health>35)sim.growth=Math.min(100,sim.growth+(sim.food>20?1.1:.4));
+ if(sim.day%5===0)logSim('Ден '+sim.day+': влага '+Math.round(sim.moisture)+'%, '+Math.round(sim.temp)+'°C, light '+Math.round(sim.light)+'%, здравје '+Math.round(sim.health)+'%'+(suitable?'.':' — надвор од опсег: '+[!okW&&'влага',!okT&&'температура',!okL&&'светлина'].filter(Boolean).join(', ')));
+ if(sim.health<=0){logSim('Растението умре. Промени го системот и пробај повторно.');stopSim()}
+ if(sim.growth>=100){logSim('Растението порасна целосно! 🌳');stopSim()}
+ drawTreeSim();updateSimMetrics();
+}
+function stopSim(){sim.running=false;if(simTimer){clearInterval(simTimer);simTimer=null}$('runSim').textContent='▶ Старт'}
+function startSim(){if(!sim)return;if(sim.health<=0||sim.growth>=100){toast('Рестартирај за повторно');return}if(sim.running)return;sim.running=true;$('runSim').textContent='Ⅱ Работи';simTimer=setInterval(simStep,850)}
+$('testBtn').onclick=()=>{if(!parts.length){toast('Add components before testing');return}showSimulation()};
+$('closeSim').onclick=()=>{stopSim();$('simModal').style.display='none'};
+$('runSim').onclick=()=>sim&&sim.running?stopSim():startSim();
+$('pauseSim').onclick=stopSim;
+$('feedSim').onclick=()=>{if(sim){sim.food=Math.min(100,sim.food+30);logSim('Ѓубриво додадено: '+Math.round(sim.food)+'%.')}};
+$('stepSim').onclick=()=>{if(sim){stopSim();simStep()}};
+$('resetSim').onclick=()=>{stopSim();showSimulation()};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('simModal').style.display==='block'){$('closeSim').click()}});
+
+board.addEventListener('pointerdown',e=>{if(e.target===board||e.target.parentNode===board){selected=null;wireStart=null;draw()}});
+$('undoBtn').onclick=()=>travel(past,future);
+$('redoBtn').onclick=()=>travel(future,past);
+window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();travel(past,future)}if(k==='y'){e.preventDefault();travel(future,past)}});
+renderLibrary();setTool('select');
+function loadExample(){
+ parts=[];wires=[];uid=1;
+ const A=(n,x,y)=>{addPart(n,x,y);return parts[parts.length-1].id};
+ const e=A('ESP32 DevKit',300,120),so=A('Soil Moisture Sensor',80,300),r=A('Relay Module',560,120),b=A('Battery 9V',560,330),p=A('DC Water Pump',800,220);
+ [[e,'3V3',so,'VCC'],[e,'GND',so,'GND'],[e,'GPIO34',so,'AO'],[e,'VIN',r,'VCC'],[e,'GND',r,'GND'],[e,'GPIO26',r,'IN'],[b,'+',r,'COM'],[r,'NO',p,'+'],[p,'−',b,'−']]
+  .forEach(([x,px,y,py])=>wires.push({a:x+':'+px,b:y+':'+py,color:colors[wires.length%colors.length]}));
+ selected=null;draw();toast('Пример: автоматско поливање. Кликни „Тестирај“.');
+}
+$('exBtn').onclick=loadExample;$('exBtn2').onclick=loadExample;
+const _draw=draw;draw=function(){_draw.apply(this,arguments);$('empty').style.display=parts.length?'none':'grid'};
+draw();historyButtons();
+</script>
+</body>
+</html>
