@@ -5,74 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ЖИЧЕР — Лабораторија</title>
 <style>
-:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263750;--muted:#91a4bd;--text:#eef5ff;--green:#20c58a;--blue:#3b9cff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px "Segoe UI",Arial,sans-serif;height:100vh;overflow:hidden}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#0e192a;border-bottom:1px solid var(--line)}
-.brand{font-weight:800;letter-spacing:1.2px}.brand span{color:var(--green)}.project{color:var(--muted);font-size:12px;margin-left:18px}
-.actions{display:flex;gap:8px;align-items:center}button{border:1px solid var(--line);background:#1a2a42;color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}button:hover{border-color:#4c719d;background:#213754}button.primary{background:var(--green);border-color:var(--green);color:#062317;font-weight:800}button.danger{color:#ff9a9a}
-main{height:calc(100vh - 58px);display:grid;grid-template-columns:230px minmax(300px,1fr) 260px}
-aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line)}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#9fb2ca;margin:4px 0 12px}
-.search{width:100%;padding:10px;background:#0b1525;border:1px solid var(--line);border-radius:8px;color:white;margin-bottom:12px}
-.category{color:#7f97b5;font-size:11px;font-weight:700;margin:14px 0 7px;text-transform:uppercase}
-.item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:8px;cursor:grab;background:#15243a;margin-bottom:6px}
-.item:hover{border-color:#3b638d;background:#1b304c}.thumb{width:34px;height:30px;border-radius:6px;background:#263d5a;display:grid;place-items:center;font-size:17px}
-.item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-.workspace{position:relative;display:flex;flex-direction:column;min-width:0;background:#0b1422}
-.toolbar{height:48px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line);background:#101d30}
-.toolbar .hint{margin-left:auto;color:var(--muted);font-size:11px}
-.stage{position:relative;flex:1;overflow:hidden;background-color:#0c1727;background-image:radial-gradient(#29405b 1px,transparent 1px);background-size:22px 22px}
-#board{width:100%;height:100%;display:block;touch-action:none}
-.component{cursor:move}.component.selected .body{stroke:#42d9a5;stroke-width:2.5}
-.pin{cursor:crosshair;stroke:#08111e;stroke-width:2}.pin:hover{stroke:#fff;stroke-width:3}
-.wire{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}.wire:hover{stroke-width:5}
-.bottom{height:35px;background:#101d30;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;color:var(--muted);font-size:11px;justify-content:space-between}
-.propempty{color:#8095af;line-height:1.6;font-size:12px}
-.prop label{display:block;color:#91a4bd;font-size:11px;margin:13px 0 5px}.prop input,.prop select{width:100%;padding:8px;background:#0b1525;border:1px solid var(--line);border-radius:7px;color:white}
-.prop .full{width:100%;margin-top:10px}
-.status{margin-top:12px;padding:10px;border-radius:8px;background:#0b1525;color:#9fb2ca;font-size:11px;line-height:1.5}
-#toast{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#1c344e;border:1px solid #42688d;border-radius:9px;display:none;z-index:5}
-@media(max-width:850px){main{grid-template-columns:175px minmax(250px,1fr)}aside.right{display:none}.item{font-size:12px}header{padding:0 9px}.project{display:none}.actions button{padding:7px;font-size:11px}}
-@media(max-width:560px){main{grid-template-columns:125px minmax(200px,1fr)}aside{padding:8px}.item{padding:6px;gap:5px}.thumb{width:26px}.toolbar{overflow:auto}.brand{font-size:12px}}
-
-#simModal{position:fixed;inset:0;z-index:20;background:#07101df2;display:none;overflow:auto;padding:18px}
-.simShell{max-width:1180px;margin:auto;background:#101d30;border:1px solid #304762;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}
-.simHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #2b405b}
-.simHead h2{font-size:17px;margin:0}.simBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:14px;padding:14px}
-.treePanel,.telemetry{background:#0b1627;border:1px solid #263c57;border-radius:12px;padding:12px}
-#treeCanvas{display:block;width:100%;height:390px;border-radius:9px;background:#b8d9e8}
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.metric{background:#172840;border:1px solid #2b405b;border-radius:9px;padding:10px}
-.metric small{display:block;color:#9bb0ca;font-size:10px;text-transform:uppercase}.metric b{font-size:20px;display:block;margin-top:4px}
-.simControls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.simLog{height:130px;overflow:auto;background:#07111f;border:1px solid #263c57;border-radius:8px;padding:9px;color:#a9bfd8;font-size:11px;line-height:1.6;margin-top:10px}
-.simState{padding:10px;border-radius:9px;background:#172840;border:1px solid #304762;margin:8px 0;font-size:12px;line-height:1.5}
-.simState.good{border-color:#188e67;color:#8df0c5}.simState.bad{border-color:#a64a4a;color:#ffb2b2}.simState.warn{border-color:#9b7935;color:#ffda91}
-@media(max-width:760px){#simModal{padding:6px}.simBody{grid-template-columns:1fr}.simHead{align-items:flex-start}.simHead h2{font-size:14px}#treeCanvas{height:300px}}
-
-
 :root{--bg:#fdfcf9;--panel:#fff;--panel2:#f3f1ec;--line:#e6e3da;--muted:#6f6c62;--text:#23221e;--green:#d9a912;--blue:#3b9cff;--y:#f5cf4a}
-body,header,aside,.toolbar,.bottom,.workspace,.status,.search,.prop input,.prop select,.item,.thumb,#toast,.simShell,.treePanel,.telemetry,.metric,.simLog,.simState{background:var(--panel);color:var(--text);border-color:var(--line)}
-header,.toolbar,.bottom,aside.right,.status,.item,.metric{background:#faf8f3}
-.stage{background-color:#fdfcf9;background-image:radial-gradient(#d8d4c6 1px,transparent 1px)}
-button{background:#fff;color:var(--text);border-color:var(--line)}button:hover{background:#f3f1ec;border-color:#cfc9b8}
-button.primary,#testBtn,#runSim{background:var(--y);border-color:var(--y);color:#23221e;font-weight:700}
-.brand{text-decoration:none;color:var(--text);font-size:16px;letter-spacing:.14em}.brand span{color:#d9a912}
-h3,.category,.item small,.propempty,.prop label,.toolbar .hint,.project,.bottom,.metric small{color:var(--muted)}
-.item:hover{background:#fcf0c2;border-color:#f1e0a0}.thumb{background:#f3f1ec}
-.component.selected .body{stroke:#d9a912}.pin{stroke:#fff}
-#simModal{background:#23221ecc}.simState.good{background:#fcf0c2;border-color:#f1e0a0;color:#4a3d0a}.simState.warn{background:#fff3e0;color:#7a4b00}
-.simLog,#prog{background:#faf8f3!important;color:#23221e!important}
+*{box-sizing:border-box}body{margin:0;background:var(--panel);color:var(--text);font:14px "Segoe UI",Arial,sans-serif;height:100vh;overflow:hidden}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#faf8f3;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.14em;text-decoration:none;color:var(--text);font-size:16px}.brand span{color:#d9a912}.project{color:var(--muted);font-size:12px;margin-left:18px}
+.actions{display:flex;gap:8px;align-items:center}button{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}button:hover{border-color:#cfc9b8;background:#f3f1ec}button.primary,#testBtn,#runSim{background:var(--y);border-color:var(--y);color:#23221e;font-weight:700}button.danger{color:#b42318}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:230px minmax(300px,1fr) 260px}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line);background:#faf8f3}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:4px 0 12px}
+.search{width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--text);margin-bottom:12px}
+.category{color:var(--muted);font-size:11px;font-weight:700;margin:14px 0 7px;text-transform:uppercase}
+.item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:8px;cursor:grab;background:#faf8f3;margin-bottom:6px}
+.item:hover{border-color:#f1e0a0;background:#fcf0c2}.thumb{width:34px;height:30px;border-radius:6px;background:#f3f1ec;display:grid;place-items:center;font-size:17px}
+.item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.workspace{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+.toolbar{height:48px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line);background:#faf8f3}
+.toolbar .hint{display:none;margin-left:auto;color:var(--muted);font-size:11px}
+.stage{position:relative;flex:1;overflow:hidden;background-color:#fdfcf9;background-image:radial-gradient(#d8d4c6 1px,transparent 1px);background-size:22px 22px}
+#board{width:100%;height:100%;display:block;touch-action:none}
+.component{cursor:move}.component .body{filter:drop-shadow(0 2px 6px #23221e1f)}.component.selected .body{stroke:#d9a912;stroke-width:2.5}
+.pin{cursor:crosshair;stroke:#fff;stroke-width:2}.pin:hover{stroke:#23221e;stroke-width:3}
+.wire{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}.wire:hover{stroke-width:5}
+.bottom{height:35px;background:#faf8f3;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;color:var(--muted);font-size:11px;justify-content:space-between}
+.propempty{color:var(--muted);line-height:1.6;font-size:12px}
+.prop label{display:block;color:var(--muted);font-size:11px;margin:13px 0 5px}.prop input,.prop select{width:100%;padding:8px;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--text)}
+.prop .full{width:100%;margin-top:10px}
+.status{margin-top:12px;padding:10px;border-radius:8px;background:#faf8f3;border:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
+#toast{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:9px;display:none;z-index:5}
 #empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:var(--muted)}
 #empty div{background:#fffefb;border:1px dashed #cfc9b8;border-radius:16px;padding:26px 34px;pointer-events:auto;max-width:320px}
 #empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
-button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:drop-shadow(0 2px 6px #23221e1f)}.toolbar{overflow-x:auto}
-#simParts,#simParts *,.simLog,.simLog *{color:#4a473f!important}#mPump{color:#23221e!important}.metric b{color:#23221e}.simHead{border-bottom-color:#e6e3da!important}.treePanel,.telemetry{border-color:#e6e3da}
+@media(max-width:850px){main{grid-template-columns:175px minmax(250px,1fr)}aside.right{display:none}.item{font-size:12px}header{padding:0 9px}.project{display:none}.actions button{padding:7px;font-size:11px}}
+@media(max-width:560px){main{grid-template-columns:125px minmax(200px,1fr)}aside{padding:8px}.item{padding:6px;gap:5px}.thumb{width:26px}.toolbar{overflow:auto}.brand{font-size:12px}}
+
+#simModal{position:fixed;inset:0;z-index:20;background:#23221ecc;display:none;overflow:auto;padding:18px}
+.simShell{max-width:1180px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}
+.simHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:#faf8f3}
+.simHead h2{font-size:17px;margin:0}.simBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;padding:14px}
+.treePanel,.telemetry{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.plantBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;background:#faf8f3;border:1px solid var(--line);padding:8px 10px;border-radius:10px}
+.plantBar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;max-width:320px}
+.plantReqs{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+#treeCanvas{display:block;width:100%;height:370px;border-radius:9px;background:#b8d9e8}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.metric{background:#faf8f3;border:1px solid var(--line);border-radius:9px;padding:10px}
+.metric small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.metric b{font-size:20px;display:block;margin-top:4px;color:var(--text)}
+.simControls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.simLog{height:130px;overflow:auto;background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:9px;color:#4a473f;font-size:11px;line-height:1.6;margin-top:10px}
+.simState{padding:10px;border-radius:9px;background:#faf8f3;border:1px solid var(--line);margin:8px 0;font-size:12px;line-height:1.5}
+.simState.good{background:#fcf0c2;border-color:#f1e0a0;color:#4a3d0a}.simState.bad{background:#fde8e8;border-color:#f5b5b5;color:#8a1c1c}.simState.warn{background:#fff3e0;border-color:#f7d59c;color:#7a4b00}
+#simParts,#simParts *{color:#4a473f}
+@media(max-width:760px){#simModal{padding:6px}.simBody{grid-template-columns:1fr}.simHead{align-items:flex-start}.simHead h2{font-size:14px}#treeCanvas{height:290px}}
 </style>
 </head>
 <body>
 <header>
- <div><a class="brand" href="zhicher.html" title="Назад на почетна">ЖИ<span>Ч</span>ЕР</a><span class="project">Лабораторија · Нов проект</span></div>
+ <div><a class="brand" href="zhicher-strana.html" title="Назад на почетна">ЖИ<span>Ч</span>ЕР</a><span class="project" id="projectTitle">Лабораторија · Нов проект</span></div>
  <div class="actions">
   <button id="newBtn">＋ Нов</button><button id="saveBtn">Зачувај</button><button id="loadBtn">Отвори</button>
   <button class="primary" id="testBtn">▶ Тестирај</button>
@@ -92,7 +80,7 @@ button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:dr
  </div>
  <div class="stage" id="stage">
   <svg id="board" xmlns="http://www.w3.org/2000/svg">
-   <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#29405b"/></pattern></defs>
+   <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d8d4c6"/></pattern></defs>
    <rect width="100%" height="100%" fill="url(#dots)"/>
    <g id="viewport"><g id="parts"></g><g id="wires"></g><g id="temp"></g></g>
   </svg>
@@ -107,22 +95,31 @@ button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:dr
 </aside>
 </main>
 
-
 <div id="simModal" role="dialog" aria-modal="true" aria-label="Tree system simulation">
  <div class="simShell">
   <div class="simHead">
-   <div><h2>🌳 ЖИЧЕР — Симулација на дрво</h2><div style="color:#91a4bd;font-size:11px;margin-top:4px">Резултат од електронскиот систем што го изработи</div></div>
+   <div><h2 id="simTitle">🌳 ЖИЧЕР — Симулација на растение</h2><div style="color:#6f6c62;font-size:11px;margin-top:4px">Резултат од електронскиот систем според потребите на избраниот вид</div></div>
    <button id="closeSim">✕ Затвори</button>
   </div>
   <div class="simBody">
    <div class="treePanel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Околина на растението</b><span id="simDayLabel" style="color:#9bb0ca;font-size:11px">Day 0</span></div>
+    <div class="plantBar">
+     <div>
+      <label for="plantSelect" style="font-size:11px;color:#6f6c62;display:block;margin-bottom:2px">Избран вид (122 во базата)</label>
+      <select id="plantSelect"></select>
+     </div>
+     <div class="plantReqs" id="plantReqs"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Околина на растението</b><span id="simDayLabel" style="color:#6f6c62;font-size:11px">Ден 0</span></div>
     <canvas id="treeCanvas" width="900" height="520"></canvas>
     <div class="metrics">
      <div class="metric"><small>Влага во почва</small><b id="mMoisture">60%</b></div>
      <div class="metric"><small>Здравје</small><b id="mHealth">100%</b></div>
      <div class="metric"><small>Раст</small><b id="mGrowth">5%</b></div>
-     <div class="metric"><small>Активни уреди</small><b id="mPump">нема</b></div><div class="metric"><small>Температура</small><b id="mTemp">23°C</b></div><div class="metric"><small>Светлина</small><b id="mLight">55%</b></div><div class="metric"><small>Резервоар</small><b id="mTank">100%</b></div>
+     <div class="metric"><small>Активни уреди</small><b id="mPump">нема</b></div>
+     <div class="metric"><small>Температура</small><b id="mTemp">23°C</b></div>
+     <div class="metric"><small>Светлина</small><b id="mLight">55%</b></div>
+     <div class="metric"><small>Резервоар</small><b id="mTank">100%</b></div>
     </div>
     <div class="simControls">
      <button class="primary" id="runSim">▶ Старт</button><button id="stepSim">＋ 1 ден</button><button id="pauseSim">Ⅱ Пауза</button><button id="feedSim">🌿 Ѓубри</button><button id="resetSim">↺ Рестарт</button>
@@ -131,11 +128,11 @@ button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:dr
    <div class="telemetry">
     <b>Дијагностика</b>
     <div id="simVerdict" class="simState warn">Проверка на колото...</div>
-    <div id="simParts" style="font-size:11px;color:#a9bfd8;line-height:1.8"></div>
+    <div id="simParts" style="font-size:11px;line-height:1.8"></div>
     <div class="simState" style="margin-top:12px"><b>Програма за контролерот</b><br>
-<textarea id="prog" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:6px;background:#07111d;color:#7dffc4;border:1px solid #2a4a6a;border-radius:8px;padding:8px;font:13px Consolas,monospace">if moisture < 35 then GPIO26 on</textarea>
+<textarea id="prog" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:6px;background:#faf8f3;color:#23221e;border:1px solid #e6e3da;border-radius:8px;padding:8px;font:13px Consolas,monospace">if moisture < 35 then GPIO26 on</textarea>
 <small>Едно правило по ред: if moisture|temp|light|level &lt; или &gt; број then ПИН on|off. Сензорот чита само ако е напојуван и поврзан. Пример: if temp &gt; 28 then GPIO25 on</small></div>
-<b style="display:block;margin-top:14px">Дневник</b>
+    <b style="display:block;margin-top:14px">Дневник</b>
     <div id="simLog" class="simLog">Simulation is ready.</div>
    </div>
   </div>
@@ -143,6 +140,150 @@ button{white-space:nowrap}.toolbar .hint{display:none}.component .body{filter:dr
 </div>
 
 <script>
+(function(){
+ const CATS={
+  listopadni:{mk:'Листопадни дрва',e:'🌳',kind:'tree'},
+  iglolisni:{mk:'Иглолисни дрва',e:'🌲',kind:'conifer'},
+  ovoshni:{mk:'Овошни дрва и лоза',e:'🍎',kind:'tree'},
+  tropski:{mk:'Тропски дрва и палми',e:'🌴',kind:'tree'},
+  cvekja:{mk:'Цвеќиња',e:'🌸',kind:'plant'},
+  zelenchuk:{mk:'Зеленчук и јагоди',e:'🥕',kind:'plant'},
+  bilki:{mk:'Билки и зачини',e:'🌿',kind:'plant'},
+  kulturi:{mk:'Земјоделски култури',e:'🌾',kind:'plant'},
+  sobni:{mk:'Собни растенија',e:'🪴',kind:'plant'},
+  sukulenti:{mk:'Кактуси и сукуленти',e:'🌵',kind:'plant'}
+ };
+ const L=[];
+ const P=(id,mk,lat,cat,e,m1,m2,t1,t2,l,g)=>L.push({id,mk,lat,cat,e,m:[m1,m2],t:[t1,t2],l,g});
+
+ P('oak','Даб','Quercus robur','listopadni','🌳',30,70,5,34,45,0.6);
+ P('beech','Бука','Fagus sylvatica','listopadni','🌳',35,75,5,30,35,0.7);
+ P('plane','Платан','Platanus orientalis','listopadni','🌳',30,85,8,35,45,1.2);
+ P('maple','Јавор','Acer pseudoplatanus','listopadni','🍁',35,75,5,32,40,1.1);
+ P('birch','Бреза','Betula pendula','listopadni','🌳',35,80,3,30,50,1.4);
+ P('linden','Липа','Tilia cordata','listopadni','🌳',35,75,5,32,40,1);
+ P('poplar','Топола','Populus nigra','listopadni','🌳',45,90,5,34,55,1.9);
+ P('willow','Врба','Salix alba','listopadni','🌳',55,95,5,34,50,1.8);
+ P('ash','Јасен','Fraxinus excelsior','listopadni','🌳',35,80,5,32,45,1.2);
+ P('chestnut','Див костен','Aesculus hippocastanum','listopadni','🌰',35,75,5,32,40,1);
+ P('sweetchestnut','Питом костен','Castanea sativa','listopadni','🌰',35,75,5,33,45,0.9);
+ P('ginkgo','Гинко','Ginkgo biloba','listopadni','🍃',30,70,5,36,45,0.5);
+ P('larch','Ариш','Larix decidua','listopadni','🌳',35,75,2,28,55,0.9);
+ P('hazel','Леска','Corylus avellana','listopadni','🌰',35,75,5,32,45,1.1);
+ P('hornbeam','Габер','Carpinus betulus','listopadni','🌳',35,75,5,31,40,0.9);
+ P('alder','Евла','Alnus glutinosa','listopadni','🌳',55,95,4,32,45,1.5);
+ P('scotspine','Бел бор','Pinus sylvestris','iglolisni','🌲',20,65,3,32,50,0.9);
+ P('molika','Молика','Pinus peuce','iglolisni','🌲',25,70,3,30,45,0.6);
+ P('blackpine','Црн бор','Pinus nigra','iglolisni','🌲',20,60,3,34,55,0.8);
+ P('munika','Муника','Pinus heldreichii','iglolisni','🌲',20,55,2,30,55,0.5);
+ P('spruce','Смрча','Picea abies','iglolisni','🌲',35,80,2,29,35,0.9);
+ P('fir','Ела','Abies alba','iglolisni','🌲',40,80,3,29,30,0.7);
+ P('cedar','Кедар','Cedrus libani','iglolisni','🌲',20,60,3,34,55,0.6);
+ P('cypress','Кипарис','Cupressus sempervirens','iglolisni','🌲',15,60,8,38,55,0.8);
+ P('sequoia','Секвоја','Sequoia sempervirens','iglolisni','🌲',45,90,8,30,40,1.5);
+ P('yew','Тис','Taxus baccata','iglolisni','🌲',30,70,3,30,30,0.4);
+ P('juniper','Клека','Juniperus communis','iglolisni','🌲',15,55,3,34,50,0.5);
+ P('apple','Јаболкница','Malus domestica','ovoshni','🍎',35,75,5,32,50,1);
+ P('pear','Круша','Pyrus communis','ovoshni','🍐',35,75,5,32,50,1);
+ P('cherry','Цреша','Prunus avium','ovoshni','🍒',35,75,5,32,50,1.1);
+ P('sourcherry','Вишна','Prunus cerasus','ovoshni','🍒',35,75,4,32,50,1.2);
+ P('peach','Праска','Prunus persica','ovoshni','🍑',35,75,8,34,55,1.3);
+ P('apricot','Кајсија','Prunus armeniaca','ovoshni','🍑',30,70,8,35,55,1.2);
+ P('plum','Слива','Prunus domestica','ovoshni','🫐',35,75,5,33,50,1.1);
+ P('cornel','Дрен','Cornus mas','ovoshni','🍒',25,65,4,34,50,0.8);
+ P('medlar','Мушмула','Mespilus germanica','ovoshni','🌳',30,70,5,33,45,0.9);
+ P('fig','Смоква','Ficus carica','ovoshni','🌳',20,65,10,38,55,1.2);
+ P('olive','Маслиново дрво','Olea europaea','ovoshni','🫒',15,60,8,38,55,0.5);
+ P('grape','Грозје (лоза)','Vitis vinifera','ovoshni','🍇',25,65,8,36,55,1.5);
+ P('pomegranate','Нар','Punica granatum','ovoshni','🌳',20,65,10,38,55,0.9);
+ P('kiwi','Киви','Actinidia deliciosa','ovoshni','🥝',45,85,10,35,50,1.4);
+ P('orange','Портокал','Citrus × sinensis','ovoshni','🍊',35,75,12,36,55,0.9);
+ P('lemon','Лимон','Citrus limon','ovoshni','🍋',35,75,12,36,55,0.9);
+ P('almond','Бадем','Prunus dulcis','ovoshni','🌰',20,65,8,36,55,0.9);
+ P('walnut','Орев','Juglans regia','ovoshni','🌰',35,75,5,32,50,0.8);
+ P('quince','Дуња','Cydonia oblonga','ovoshni','🍐',35,75,5,33,50,1);
+ P('rosehip','Шипка','Rosa canina','ovoshni','🌹',20,65,4,34,55,1.1);
+ P('coconut','Кокосова палма','Cocos nucifera','tropski','🥥',45,90,15,40,60,1);
+ P('datepalm','Урмина палма','Phoenix dactylifera','tropski','🌴',10,50,15,44,60,0.8);
+ P('banana','Банана','Musa','tropski','🍌',50,95,15,38,55,1.7);
+ P('bamboo','Бамбус','Bambusoideae','tropski','🎋',45,90,10,38,45,2);
+ P('mango','Манго','Mangifera indica','tropski','🥭',30,75,15,40,60,1);
+ P('baobab','Баобаб','Adansonia digitata','tropski','🌳',10,45,15,42,60,0.4);
+ P('rose','Роза','Rosa','cvekja','🌹',35,75,8,32,55,1.3);
+ P('tulip','Лале','Tulipa','cvekja','🌷',35,70,3,26,50,1.4);
+ P('sunflower','Сончоглед','Helianthus annuus','cvekja','🌻',30,70,10,38,60,1.8);
+ P('lavender','Лаванда','Lavandula','cvekja','💜',15,55,3,34,60,1.1);
+ P('daisy','Маргаретка','Bellis perennis','cvekja','🌼',35,75,3,30,45,1.5);
+ P('chrysanthemum','Хризантема','Chrysanthemum','cvekja','🌼',35,75,5,30,50,1.3);
+ P('lily','Крин','Lilium','cvekja','🌸',35,75,5,30,45,1.2);
+ P('daffodil','Нарцис','Narcissus','cvekja','🌼',35,70,3,26,45,1.3);
+ P('orchid','Орхидеја','Orchidaceae','cvekja','🌺',40,80,15,32,40,0.7);
+ P('lotus','Лотос','Nelumbo nucifera','cvekja','🪷',70,100,15,38,60,1.2);
+ P('geranium','Мушкатла','Pelargonium','cvekja','🌺',30,70,10,34,55,1.4);
+ P('violet','Темјанушка','Viola','cvekja','🪻',40,75,5,26,40,1.3);
+ P('begonia','Бегонија','Begonia','cvekja','🌸',45,80,12,30,35,1.3);
+ P('peony','Божур','Paeonia','cvekja','🌺',35,75,4,30,50,1.1);
+ P('tomato','Домат','Solanum lycopersicum','zelenchuk','🍅',40,80,12,34,55,1.8);
+ P('pepper','Пиперка','Capsicum annuum','zelenchuk','🫑',40,80,13,34,55,1.6);
+ P('eggplant','Модар патлиџан','Solanum melongena','zelenchuk','🍆',45,80,15,35,55,1.6);
+ P('cucumber','Краставица','Cucumis sativus','zelenchuk','🥒',50,90,14,34,50,2);
+ P('zucchini','Тиквичка','Cucurbita pepo','zelenchuk','🥒',50,85,12,34,50,2);
+ P('potato','Компир','Solanum tuberosum','zelenchuk','🥔',40,80,6,29,45,1.6);
+ P('carrot','Морков','Daucus carota','zelenchuk','🥕',40,75,5,29,45,1.5);
+ P('lettuce','Марула','Lactuca sativa','zelenchuk','🥬',45,85,4,28,35,1.9);
+ P('spinach','Спанаќ','Spinacia oleracea','zelenchuk','🥬',45,85,3,24,40,1.9);
+ P('cabbage','Зелка','Brassica oleracea','zelenchuk','🥬',45,85,4,29,40,1.5);
+ P('pumpkin','Тиква','Cucurbita pepo','zelenchuk','🎃',40,80,12,35,55,1.7);
+ P('onion','Кромид','Allium cepa','zelenchuk','🧅',30,70,5,30,50,1.4);
+ P('leek','Праз','Allium ampeloprasum','zelenchuk','🧅',40,80,4,28,45,1.4);
+ P('garlic','Лук (бел)','Allium sativum','zelenchuk','🧄',30,65,3,30,50,1.3);
+ P('watermelon','Лубеница','Citrullus lanatus','zelenchuk','🍉',35,75,15,38,60,1.8);
+ P('melon','Диња','Cucumis melo','zelenchuk','🍈',35,75,15,38,60,1.8);
+ P('strawberry','Јагода','Fragaria × ananassa','zelenchuk','🍓',45,80,6,30,50,1.7);
+ P('raspberry','Малина','Rubus idaeus','zelenchuk','🫐',45,80,5,29,45,1.6);
+ P('blackberry','Капина','Rubus fruticosus','zelenchuk','🫐',45,80,5,31,45,1.6);
+ P('blueberry','Боровница','Vaccinium myrtillus','zelenchuk','🫐',50,85,3,27,40,1.1);
+ P('aronia','Аронија','Aronia melanocarpa','zelenchuk','🫐',35,75,3,32,50,1.2);
+ P('basil','Босилок','Ocimum basilicum','bilki','🌿',40,80,12,34,55,1.9);
+ P('mint','Нане','Mentha','bilki','🌿',50,90,5,32,40,2);
+ P('parsley','Магдонос','Petroselinum crispum','bilki','🌿',40,80,5,30,40,1.6);
+ P('rosemary','Рузмарин','Salvia rosmarinus','bilki','🌿',15,55,5,36,60,1);
+ P('sage','Жалфија','Salvia officinalis','bilki','🌿',20,60,3,34,55,1.1);
+ P('thyme','Мајчина душичка','Thymus vulgaris','bilki','🌿',15,55,3,34,60,1);
+ P('oregano','Оригано','Origanum vulgare','bilki','🌿',20,55,5,35,55,1.2);
+ P('savory','Чубрика','Satureja montana','bilki','🌿',15,50,5,36,60,1.1);
+ P('chamomile','Камилица','Matricaria chamomilla','bilki','🌼',30,70,5,32,55,1.7);
+ P('stjohnswort','Кантарион','Hypericum perforatum','bilki','🌼',20,60,4,34,60,1.2);
+ P('lemonbalm','Маточина','Melissa officinalis','bilki','🌿',40,80,5,32,45,1.6);
+ P('mountaintea','Планински чај','Sideritis scardica','bilki','🌿',15,50,2,32,60,1.0);
+ P('wheat','Пченица','Triticum aestivum','kulturi','🌾',30,70,3,30,55,1.6);
+ P('maize','Пченка','Zea mays','kulturi','🌽',40,80,10,36,60,1.8);
+ P('barley','Јачмен','Hordeum vulgare','kulturi','🌾',30,65,3,30,55,1.6);
+ P('rye','’Рж','Secale cereale','kulturi','🌾',25,65,2,28,50,1.6);
+ P('oats','Овес','Avena sativa','kulturi','🌾',35,75,3,29,50,1.6);
+ P('rice','Ориз','Oryza sativa','kulturi','🌾',70,100,15,38,55,1.5);
+ P('bean','Грав (Тетовец)','Phaseolus vulgaris','kulturi','🫘',40,75,12,33,55,1.7);
+ P('tobacco','Тутун','Nicotiana tabacum','kulturi','🍃',35,75,12,36,60,1.5);
+ P('poppy','Афион','Papaver somniferum','kulturi','🌺',25,65,5,32,55,1.5);
+ P('alfalfa','Луцерка','Medicago sativa','kulturi','🌿',35,75,5,34,55,1.8);
+ P('monstera','Монстера','Monstera deliciosa','sobni','🪴',40,75,15,32,35,1.4);
+ P('ficus','Фикус','Ficus elastica','sobni','🪴',35,70,15,33,40,1.1);
+ P('fern','Папрат','Polypodiopsida','sobni','🌿',55,90,12,30,30,1.2);
+ P('snakeplant','Сансевиерија','Dracaena trifasciata','sobni','🪴',15,55,12,36,30,0.6);
+ P('peacelily','Спатифилум','Spathiphyllum','sobni','🪴',45,85,15,30,30,1.1);
+ P('spiderplant','Хлорофитум','Chlorophytum comosum','sobni','🪴',35,75,12,32,30,1.5);
+ P('pothos','Потос','Epipremnum aureum','sobni','🪴',35,75,15,34,30,1.6);
+ P('aloe','Алое вера','Aloe vera','sukulenti','🪴',10,45,10,38,55,0.7);
+ P('cactus','Кактус','Cactaceae','sukulenti','🌵',5,35,10,44,65,0.4);
+ P('opuntia','Бодликава круша','Opuntia','sukulenti','🌵',5,40,8,44,65,0.6);
+ P('echeveria','Ечеверија','Echeveria','sukulenti','🪴',8,40,8,34,60,0.5);
+ P('agave','Агава','Agave','sukulenti','🪴',5,40,8,42,65,0.5);
+
+ window.PLANT_CATS=CATS;
+ window.PLANTS=L;
+ window.plantById=id=>L.find(p=>p.id===id)||L[0];
+})();
+
 const NS='http://www.w3.org/2000/svg';
 const catalog=[
  {cat:'Контролери',items:[
@@ -174,11 +315,46 @@ const catalog=[
   ['Push Button','🔘',['1','2']],['Buzzer','🔔',['+','−']]
  ]}
 ];
+
 const $=id=>document.getElementById(id), board=$('board'), viewport=$('viewport'), partsG=$('parts'), wiresG=$('wires'), tempG=$('temp');
 let parts=[],wires=[],selected=null,wireStart=null,tool='select',zoom=1,offset={x:0,y:0},drag=null,uid=1;
 const colors=['#4ba3ff','#f4c15d','#31d6a0','#ed8aa9','#bd9aff'];
+
+const urlPlantId=new URLSearchParams(location.search).get('plant');
+let activePlant=window.plantById(urlPlantId);
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
+
+function populatePlantSelect(){
+ const sel=$('plantSelect');
+ sel.innerHTML='';
+ Object.entries(window.PLANT_CATS).forEach(([catKey,catObj])=>{
+  const og=document.createElement('optgroup');
+  og.label=catObj.e+' '+catObj.mk;
+  window.PLANTS.filter(p=>p.cat===catKey).forEach(p=>{
+   const opt=document.createElement('option');
+   opt.value=p.id;
+   opt.textContent=p.e+' '+p.mk+' ('+p.lat+')';
+   if(activePlant&&activePlant.id===p.id)opt.selected=true;
+   og.append(opt);
+  });
+  sel.append(og);
+ });
+ updatePlantHeader();
+}
+
+function updatePlantHeader(){
+ if(!activePlant)return;
+ $('projectTitle').textContent='Лабораторија · '+activePlant.e+' '+activePlant.mk;
+ $('simTitle').textContent=activePlant.e+' ЖИЧЕР — Симулација: '+activePlant.mk;
+ $('plantReqs').innerHTML=
+  '<span>💧 Влага: <b>'+activePlant.m[0]+'–'+activePlant.m[1]+'%</b></span>'+
+  '<span>🌡 Темп: <b>'+activePlant.t[0]+'–'+activePlant.t[1]+'°C</b></span>'+
+  '<span>☀ Светлина: <b>≥'+activePlant.l+'%</b></span>'+
+  '<span>📈 Раст: <b>'+activePlant.g+'x</b></span>';
+}
+
 function renderLibrary(filter=''){
  $('library').innerHTML='';
  catalog.forEach(group=>{
@@ -214,7 +390,7 @@ function draw(){
   svg('text',{x:w/2,y:43,'text-anchor':'middle','font-size':10,fill:'#23221e','font-weight':'700'},g).textContent=p.name;
   const cols=Math.min(p.pins.length,6);
   p.pins.forEach((pin,i)=>{const row=Math.floor(i/cols),col=i%cols,px=12+col*(w-24)/Math.max(1,cols-1),py=row===0?0:h;
-   const cy=py===0?0:h;const c=svg('circle',{cx:px,cy,r:5,fill:wireStart&&wireStart.part===p.id&&wireStart.pin===pin?'#ff5f83':'#f5c95d',class:'pin','data-part':p.id,'data-pin':pin},g);
+   const cy=py===0?0:h;svg('circle',{cx:px,cy,r:5,fill:wireStart&&wireStart.part===p.id&&wireStart.pin===pin?'#ff5f83':'#f5c95d',class:'pin','data-part':p.id,'data-pin':pin},g);
    const ty=cy===0?13:h-9;svg('text',{x:px,y:ty,'text-anchor':'middle','font-size':8,fill:'#6f6c62','pointer-events':'none'},g).textContent=pin;
   });
   g.addEventListener('pointerdown',e=>{if(e.target.classList.contains('pin'))return;e.stopPropagation();selected=p.id;if(tool==='select'){drag={id:p.id,start:screenToWorld(e),orig:{x:p.x,y:p.y}};board.setPointerCapture(e.pointerId)}draw()});
@@ -225,10 +401,10 @@ function draw(){
 }
 function outward(key){const [id,pin]=key.split(':'),p=parts.find(x=>x.id===+id),row=Math.floor(p.pins.indexOf(pin)/Math.min(p.pins.length,6)),a=p.rot*Math.PI/180,d=row===0?-50:50;return {x:-d*Math.sin(a),y:d*Math.cos(a)}}
 let past=[],future=[],current=null;
-const snapshot=()=>JSON.stringify({parts,wires});
+const snapshot=()=>JSON.stringify({parts,wires,plant:activePlant?activePlant.id:null});
 function record(){const now=snapshot();if(now===current)return;if(current!==null){past.push(current);if(past.length>100)past.shift()}current=now;future=[];historyButtons()}
 function historyButtons(){$('undoBtn').disabled=!past.length;$('redoBtn').disabled=!future.length}
-function travel(from,to){if(!from.length)return;to.push(current);current=from.pop();({parts,wires}=JSON.parse(current));selected=null;wireStart=null;drag=null;draw();historyButtons()}
+function travel(from,to){if(!from.length)return;to.push(current);current=from.pop();const st=JSON.parse(current);parts=st.parts;wires=st.wires;if(st.plant){activePlant=window.plantById(st.plant);updatePlantHeader()}selected=null;wireStart=null;drag=null;draw();historyButtons()}
 function findPin(key){let [id,pin]=key.split(':');let p=parts.find(x=>x.id===+id);if(!p)return null;let i=p.pins.indexOf(pin);return i<0?null:pinPos(p,i)}
 function handlePin(el){const id=+el.dataset.part,pin=el.dataset.pin;if(tool!=='wire'&&!wireStart){selected=id;draw();return}
  if(!wireStart){wireStart={part:id,pin};draw();toast('Сега избери втор пин');return}
@@ -251,12 +427,12 @@ $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);applyZoom()};$('zoomOut').
 function applyZoom(){viewport.setAttribute('transform',`translate(${offset.x} ${offset.y}) scale(${zoom})`)}
 function updateCounts(){$('counts').textContent=`${parts.length} компоненти · ${wires.length} жици`}
 function updateProps(){const p=parts.find(x=>x.id===selected),box=$('properties');if(!p){box.className='propempty';box.textContent='Избери компонента за да ги видиш нејзините својства.';return}
- box.className='prop';box.innerHTML=`<b>${p.emoji} ${esc(p.name)}</b><label>Component ID</label><input value="${p.id}" disabled><label>Position X</label><input id="px" type="number" value="${Math.round(p.x)}"><label>Position Y</label><input id="py" type="number" value="${Math.round(p.y)}"><label>Rotation</label><select id="rot"><option ${p.rot===0?'selected':''}>0</option><option ${p.rot===90?'selected':''}>90</option><option ${p.rot===180?'selected':''}>180</option><option ${p.rot===270?'selected':''}>270</option></select><label>Connection pins</label><div style="color:#b9c9dc;font-size:11px;line-height:1.8">${p.pins.map(esc).join(' · ')}</div><button class="full" id="applyProp">Apply properties</button><button class="full danger" id="removeProp">Delete component</button>`;
+ box.className='prop';box.innerHTML=`<b>${p.emoji} ${esc(p.name)}</b><label>Component ID</label><input value="${p.id}" disabled><label>Position X</label><input id="px" type="number" value="${Math.round(p.x)}"><label>Position Y</label><input id="py" type="number" value="${Math.round(p.y)}"><label>Rotation</label><select id="rot"><option ${p.rot===0?'selected':''}>0</option><option ${p.rot===90?'selected':''}>90</option><option ${p.rot===180?'selected':''}>180</option><option ${p.rot===270?'selected':''}>270</option></select><label>Connection pins</label><div style="color:#6f6c62;font-size:11px;line-height:1.8">${p.pins.map(esc).join(' · ')}</div><button class="full" id="applyProp">Apply properties</button><button class="full danger" id="removeProp">Delete component</button>`;
  $('applyProp').onclick=()=>{p.x=Number($('px').value);p.y=Number($('py').value);p.rot=Number($('rot').value);draw()};$('removeProp').onclick=deleteSelected;
 }
 $('search').addEventListener('input',e=>renderLibrary(e.target.value));
 $('saveBtn').onclick=()=>{
- const data={version:1,parts,wires,uid};
+ const data={version:1,plant:activePlant?activePlant.id:null,parts,wires,uid};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='my-tree-lab-project.json';document.body.append(a);a.click();a.remove();
@@ -294,6 +470,7 @@ $('loadBtn').onclick=()=>{
      validWires.push({a:raw.a,b:raw.b,color:/^#[0-9a-fA-F]{6}$/.test(raw.color||'')?raw.color:'#4ba3ff'});
     }
     parts=validParts;wires=validWires;uid=Math.max(Number.isSafeInteger(d.uid)?d.uid:1,...validParts.map(x=>x.id+1),1);
+    if(d.plant){activePlant=window.plantById(d.plant);populatePlantSelect()}
     selected=null;wireStart=null;draw();toast('Проектот е вчитан');
    }catch(e){toast('Invalid or unsupported project file')}
   };
@@ -305,7 +482,6 @@ $('loadBtn').onclick=()=>{
 $('newBtn').onclick=()=>{if(confirm('Нов проект? Незачуваните промени ќе се изгубат.')){parts=[];wires=[];selected=null;uid=1;draw()}};
 
 function net(start){const seen=new Set([start]);for(const x of seen)for(const w of wires){if(w.a===x)seen.add(w.b);if(w.b===x)seen.add(w.a)}return seen}
-function hasWire(a,b){return net(a).has(b)}
 function keys(rx,pin){return parts.filter(p=>rx.test(p.name)).flatMap(p=>p.pins.filter(x=>pin.test(x)).map(x=>p.id+':'+x))}
 function dangers(){
  const bad=new Set(),B=/ESP32|Arduino/,S=/Moisture|DHT22|LDR|Level|pH/;
@@ -360,47 +536,59 @@ function evaluateCircuit(){
  if(danger)checks.unshift('🔥 Опасен спој! Провери ги означените пинови.');
  return {complete:checks.length===0,danger,checks};
 }
+
 let sim=null,simTimer=null;
 function logSim(message){const box=$('simLog');const line=document.createElement('div');line.textContent='› '+message;box.append(line);box.scrollTop=box.scrollHeight}
+
 function showSimulation(){
  const result=evaluateCircuit();
  if(result.danger){draw();toast('🔥 Опасен спој! Поправи го пред тестирање.');return}
- sim={day:0,moisture:60,temp:23,light:55,tank:100,health:100,growth:5,food:70,pump:false,active:[],last:'',running:false,weather:'⛅',result};
+ const p=activePlant||window.PLANTS[0];
+ const initM=Math.min(100,Math.max(0,Math.round((p.m[0]+p.m[1])/2)));
+ const initT=Math.min(45,Math.max(0,Math.round((p.t[0]+p.t[1])/2)));
+ const initL=Math.min(100,Math.max(10,p.l+10));
+ sim={day:0,plant:p,moisture:initM,temp:initT,light:initL,tank:100,health:100,growth:5,food:70,pump:false,active:[],last:'',running:false,weather:'⛅',result};
+ updatePlantHeader();
  $('simModal').style.display='block';$('simLog').innerHTML='';
  const verdict=$('simVerdict');verdict.className='simState '+(result.complete?'good':'warn');
  verdict.innerHTML=result.complete?'<b>✓ Колото е во ред</b><br>Сензорите се напојувани и поврзани, а програмата е валидна.':'<b>⚠ Пронајдени проблеми</b><br>Симулацијата работи, но системот можеби нема да се однесува како што сакаш.';
- $('simParts').innerHTML=`${parts.length} компоненти · ${wires.length} жици<br><br>${result.checks.map(x=>'• '+esc(x)).join('<br>')||'• Нема проблеми.'}`;
- logSim(result.complete?'Колото и програмата се во ред.':'Колото или програмата имаат проблеми.');
+ $('simParts').innerHTML=`Вид: <b>${esc(p.mk)}</b> (<i>${esc(p.lat)}</i>) · ${parts.length} компоненти · ${wires.length} жици<br><br>${result.checks.map(x=>'• '+esc(x)).join('<br>')||'• Нема проблеми.'}`;
+ logSim('Избран вид: '+p.mk+' (влага '+p.m[0]+'–'+p.m[1]+'%, темп '+p.t[0]+'–'+p.t[1]+'°C, светлина ≥'+p.l+'%).');
  logSim('Притисни Старт или + 1 ден.');
-drawTreeSim();updateSimMetrics();
+ drawTreeSim();updateSimMetrics();
 }
+
 function drawTreeSim(){
  const canvas=$('treeCanvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,g=h*.66;
  const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#7fc4e8');sky.addColorStop(1,'#d8eff7');ctx.fillStyle=sky;ctx.fillRect(0,0,w,g);
  ctx.fillStyle='#765033';ctx.fillRect(0,g,w,h-g);ctx.fillStyle='#4f9c48';ctx.fillRect(0,g-8,w,14);
  ctx.fillStyle='#f7df8c';ctx.beginPath();ctx.arc(90,75,34,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.lineCap='round';ctx.lineWidth=Math.max(4,sim.growth*.22);ctx.beginPath();ctx.moveTo(w/2,g);ctx.lineTo(w/2,g-sim.growth*2.2);ctx.stroke();
- function branch(x,y,len,a,depth){if(depth<=0)return;let x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;ctx.lineWidth=Math.max(1,depth*1.6);ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();branch(x2,y2,len*.72,a-.55,depth-1);branch(x2,y2,len*.72,a+.55,depth-1);if(depth===1&&sim.health>0){ctx.fillStyle=sim.health>55?'#258d45':'#a78b36';ctx.beginPath();ctx.arc(x2,y2,8+sim.growth*.08,0,Math.PI*2);ctx.fill()}}
- const top=g-sim.growth*2.2;branch(w/2,top,Math.max(20,sim.growth*1.25),-2.1,4);branch(w/2,top,Math.max(20,sim.growth*1.25),-1.05,4);
- ctx.fillStyle='#4b3020';ctx.fillRect(w/2-5,g,10,sim.health>0?0:2);
+ const isTree=sim.plant&&['listopadni','iglolisni','ovoshni','tropski'].includes(sim.plant.cat);
+ const scaleH=isTree?2.2:1.25;
+ ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.lineCap='round';ctx.lineWidth=Math.max(4,sim.growth*(isTree?.22:.14));ctx.beginPath();ctx.moveTo(w/2,g);ctx.lineTo(w/2,g-sim.growth*scaleH);ctx.stroke();
+ function branch(x,y,len,a,depth){if(depth<=0)return;let x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;ctx.lineWidth=Math.max(1,depth*1.5);ctx.strokeStyle=sim.health>0?'#68452c':'#77706a';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();branch(x2,y2,len*.72,a-.55,depth-1);branch(x2,y2,len*.72,a+.55,depth-1);if(depth===1&&sim.health>0){ctx.fillStyle=sim.health>55?'#258d45':'#a78b36';ctx.beginPath();ctx.arc(x2,y2,8+sim.growth*.08,0,Math.PI*2);ctx.fill()}}
+ const top=g-sim.growth*scaleH;branch(w/2,top,Math.max(16,sim.growth*(isTree?1.25:.75)),-2.1,isTree?4:3);branch(w/2,top,Math.max(16,sim.growth*(isTree?1.25:.75)),-1.05,isTree?4:3);
  ctx.strokeStyle='#e0bd8a';const root=(x,y,len,a,d)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;ctx.lineWidth=d*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();if(d>1){root(x2,y2,len*.75,a-.5,d-1);root(x2,y2,len*.75,a+.5,d-1)}};
- [.6,1.57,2.54].forEach(a=>root(w/2,g+6,15+sim.growth*.4,a,sim.growth>40?4:3));
- if(sim.health<=0){ctx.fillStyle='#41291c';ctx.font='bold 30px Segoe UI';ctx.textAlign='center';ctx.fillText('🌳 Дрвото се исуши',w/2,70)}
+ [.6,1.57,2.54].forEach(a=>root(w/2,g+6,14+sim.growth*.35,a,sim.growth>40?4:3));
+ if(sim.health<=0){ctx.fillStyle='#41291c';ctx.font='bold 28px Segoe UI';ctx.textAlign='center';ctx.fillText('🥀 Растението не преживеа',w/2,70)}
  if(sim.pump&&sim.health>0){ctx.fillStyle='#1b9de0';ctx.font='bold 17px Segoe UI';ctx.textAlign='left';ctx.fillText('💧 Полевање...',24,h-25)}
 }
+
 function updateSimMetrics(){
  $('simDayLabel').textContent='Ден '+sim.day;$('mMoisture').textContent=Math.round(sim.moisture)+'%';$('mHealth').textContent=Math.round(sim.health)+'%';$('mGrowth').textContent=Math.round(sim.growth)+'%';$('mPump').textContent=sim.active.length?sim.active.join(', '):'нема';$('mTemp').textContent=Math.round(sim.temp)+'°C';$('mLight').textContent=Math.round(sim.light)+'%';$('mTank').textContent=Math.round(sim.tank)+'%';
- $('mPump').style.color=sim.active.length?'#54e4ad':'#c6d5e8';$('mPump').style.fontSize='13px';
+ $('mPump').style.color=sim.active.length?'#167954':'#23221e';$('mPump').style.fontSize='13px';
 }
+
 function simStep(){
  if(!sim)return;
  if(sim.health<=0||sim.growth>=100){stopSim();return}
+ const p=sim.plant||window.PLANTS[0];
  sim.day++;sim.food=Math.max(0,sim.food-1.5);const r=Math.random();sim.weather=r<.32?'☀️':r<.48?'🌧️':'⛅';
  const st=systemState({moisture:sim.moisture,temp:sim.temp,light:sim.light,level:sim.tank},$('prog').value);
  const has=n=>st.active.includes(n);
  sim.active=st.active;sim.pump=has('DC Water Pump');
  const key=st.active.join(', ');
- if(key!==sim.last){logSim('Ден '+sim.day+': '+(key?'active → '+key:'сè е исклучено')+'.');sim.last=key}
+ if(key!==sim.last){logSim('Ден '+sim.day+': '+(key?'активно → '+key:'сè е исклучено')+'.');sim.last=key}
  let water=0;
  if(has('DC Water Pump')&&sim.tank>0){water+=28;sim.tank-=6}
  if(has('Solenoid Valve')&&sim.tank>0){water+=15;sim.tank-=3}
@@ -411,16 +599,32 @@ function simStep(){
  sim.light=(sim.weather==='☀️'?85:sim.weather==='🌧️'?35:55)+(has('LED')?25:0);
  sim.moisture+=(sim.weather==='☀️'?-7:sim.weather==='🌧️'?12:-3)-(sim.temp>30?3:0)+water;
  sim.moisture=Math.max(0,Math.min(100,sim.moisture));
- const okW=sim.moisture>=30&&sim.moisture<=80,okT=sim.temp>=12&&sim.temp<=32,okL=sim.light>=40,suitable=okW&&okT&&okL;
- sim.health=Math.max(0,Math.min(100,sim.health+(suitable?2.5:(sim.moisture<15||sim.moisture>92||sim.temp>38||sim.temp<3)?-9:-4)));
- if(suitable&&sim.health>35)sim.growth=Math.min(100,sim.growth+(sim.food>20?1.1:.4));
- if(sim.day%5===0)logSim('Ден '+sim.day+': влага '+Math.round(sim.moisture)+'%, '+Math.round(sim.temp)+'°C, light '+Math.round(sim.light)+'%, здравје '+Math.round(sim.health)+'%'+(suitable?'.':' — надвор од опсег: '+[!okW&&'влага',!okT&&'температура',!okL&&'светлина'].filter(Boolean).join(', ')));
- if(sim.health<=0){logSim('Растението умре. Промени го системот и пробај повторно.');stopSim()}
- if(sim.growth>=100){logSim('Растението порасна целосно! 🌳');stopSim()}
+
+ const [mMin,mMax]=p.m,[tMin,tMax]=p.t,lMin=p.l;
+ const okW=sim.moisture>=mMin&&sim.moisture<=mMax;
+ const okT=sim.temp>=tMin&&sim.temp<=tMax;
+ const okL=sim.light>=lMin;
+ const suitable=okW&&okT&&okL;
+ const extreme=sim.moisture<Math.max(0,mMin-15)||sim.moisture>Math.min(100,mMax+15)||sim.temp>tMax+6||sim.temp<tMin-6;
+
+ sim.health=Math.max(0,Math.min(100,sim.health+(suitable?2.5:(extreme?-9:-4))));
+ if(suitable&&sim.health>35)sim.growth=Math.min(100,sim.growth+(sim.food>20?1.1:.4)*p.g);
+ if(sim.day%5===0)logSim('Ден '+sim.day+' ['+p.mk+']: влага '+Math.round(sim.moisture)+'%, '+Math.round(sim.temp)+'°C, светлина '+Math.round(sim.light)+'%, здравје '+Math.round(sim.health)+'%'+(suitable?'.':' — надвор од опсег: '+[!okW&&'влага ('+mMin+'–'+mMax+'%)',!okT&&'темп ('+tMin+'–'+tMax+'°C)',!okL&&'светлина (≥'+lMin+'%)'].filter(Boolean).join(', ')));
+ if(sim.health<=0){logSim(p.mk+' не преживеа. Промени го системот или правилата и пробај повторно.');stopSim()}
+ if(sim.growth>=100){logSim(p.mk+' порасна целосно! '+p.e);stopSim()}
  drawTreeSim();updateSimMetrics();
 }
-function stopSim(){sim.running=false;if(simTimer){clearInterval(simTimer);simTimer=null}$('runSim').textContent='▶ Старт'}
+
+function stopSim(){if(!sim)return;sim.running=false;if(simTimer){clearInterval(simTimer);simTimer=null}$('runSim').textContent='▶ Старт'}
 function startSim(){if(!sim)return;if(sim.health<=0||sim.growth>=100){toast('Рестартирај за повторно');return}if(sim.running)return;sim.running=true;$('runSim').textContent='Ⅱ Работи';simTimer=setInterval(simStep,850)}
+
+$('plantSelect').addEventListener('change',e=>{
+ activePlant=window.plantById(e.target.value);
+ updatePlantHeader();
+ record();
+ if($('simModal').style.display==='block'){stopSim();showSimulation()}
+});
+
 $('testBtn').onclick=()=>{if(!parts.length){toast('Add components before testing');return}showSimulation()};
 $('closeSim').onclick=()=>{stopSim();$('simModal').style.display='none'};
 $('runSim').onclick=()=>sim&&sim.running?stopSim():startSim();
@@ -433,8 +637,12 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('simModal').style.d
 board.addEventListener('pointerdown',e=>{if(e.target===board||e.target.parentNode===board){selected=null;wireStart=null;draw()}});
 $('undoBtn').onclick=()=>travel(past,future);
 $('redoBtn').onclick=()=>travel(future,past);
-window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();travel(past,future)}if(k==='y'){e.preventDefault();travel(future,past)}});
-renderLibrary();setTool('select');
+window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();travel(past,future)}if(k==='y'){e.preventDefault();travel(future,past)}});
+
+populatePlantSelect();
+renderLibrary();
+setTool('select');
+
 function loadExample(){
  parts=[];wires=[];uid=1;
  const A=(n,x,y)=>{addPart(n,x,y);return parts[parts.length-1].id};
@@ -449,3 +657,4 @@ draw();historyButtons();
 </script>
 </body>
 </html>
+```[cite: 2]
