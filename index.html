@@ -7,10 +7,8 @@
 <style>
 :root{--bg:#fdfcf9;--panel:#fff;--panel2:#f3f1ec;--line:#e6e3da;--muted:#6f6c62;--text:#23221e;--green:#d9a912;--blue:#3b9cff;--y:#f5cf4a}
 *{box-sizing:border-box}body{margin:0;background:var(--panel);color:var(--text);font:14px "Segoe UI",Arial,sans-serif;height:100vh;overflow:hidden}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#faf8f3;border-bottom:1px solid var(--line)}
-.brand{font-weight:800;letter-spacing:.14em;text-decoration:none;color:var(--text);font-size:16px}.brand span{color:#d9a912}.project{color:var(--muted);font-size:12px;margin-left:18px}
-.actions{display:flex;gap:8px;align-items:center}button{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}button:hover{border-color:#cfc9b8;background:#f3f1ec}button.primary,#testBtn,#runSim{background:var(--y);border-color:var(--y);color:#23221e;font-weight:700}button.danger{color:#b42318}
-main{height:calc(100vh - 58px);display:grid;grid-template-columns:230px minmax(300px,1fr) 260px}
+.actions{display:flex;gap:6px;align-items:center;margin-left:auto}button{border:1px solid var(--line);background:#fff;color:var(--text);padding:7px 11px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}button:hover{border-color:#cfc9b8;background:#f3f1ec}button.primary,#testBtn,#runSim{background:var(--y);border-color:var(--y);color:#23221e;font-weight:700}button.danger{color:#b42318}
+main{height:100vh;display:grid;grid-template-columns:230px minmax(300px,1fr) 260px}
 aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line);background:#faf8f3}
 h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:4px 0 12px}
 .search{width:100%;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--text);margin-bottom:12px}
@@ -19,7 +17,7 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 .item:hover{border-color:#f1e0a0;background:#fcf0c2}.thumb{width:34px;height:30px;border-radius:6px;background:#f3f1ec;display:grid;place-items:center;font-size:17px}
 .item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
 .workspace{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--panel)}
-.toolbar{height:48px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line);background:#faf8f3}
+.toolbar{height:48px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid var(--line);background:#faf8f3}
 .toolbar .hint{display:none;margin-left:auto;color:var(--muted);font-size:11px}
 .stage{position:relative;flex:1;overflow:hidden;background-color:#fdfcf9;background-image:radial-gradient(#d8d4c6 1px,transparent 1px);background-size:22px 22px}
 #board{width:100%;height:100%;display:block;touch-action:none}
@@ -35,8 +33,8 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 #empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:var(--muted)}
 #empty div{background:#fffefb;border:1px dashed #cfc9b8;border-radius:16px;padding:26px 34px;pointer-events:auto;max-width:320px}
 #empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
-@media(max-width:850px){main{grid-template-columns:175px minmax(250px,1fr)}aside.right{display:none}.item{font-size:12px}header{padding:0 9px}.project{display:none}.actions button{padding:7px;font-size:11px}}
-@media(max-width:560px){main{grid-template-columns:125px minmax(200px,1fr)}aside{padding:8px}.item{padding:6px;gap:5px}.thumb{width:26px}.toolbar{overflow:auto}.brand{font-size:12px}}
+@media(max-width:850px){main{grid-template-columns:175px minmax(250px,1fr)}aside.right{display:none}.item{font-size:12px}.actions button{padding:6px 8px;font-size:11px}}
+@media(max-width:560px){main{grid-template-columns:125px minmax(200px,1fr)}aside{padding:8px}.item{padding:6px;gap:5px}.thumb{width:26px}.toolbar{overflow:auto}}
 
 #simModal{position:fixed;inset:0;z-index:20;background:#23221ecc;display:none;overflow:auto;padding:18px}
 .simShell{max-width:1180px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}
@@ -59,13 +57,6 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 </style>
 </head>
 <body>
-<header>
- <div><a class="brand" href="zhicher-strana.html" title="Назад на почетна">ЖИ<span>Ч</span>ЕР</a><span class="project" id="projectTitle">Лабораторија · Нов проект</span></div>
- <div class="actions">
-  <button id="newBtn">＋ Нов</button><button id="saveBtn">Зачувај</button><button id="loadBtn">Отвори</button>
-  <button class="primary" id="testBtn">▶ Тестирај</button>
- </div>
-</header>
 <main>
 <aside>
  <h3>Компоненти</h3>
@@ -77,6 +68,10 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
   <button id="undoBtn" title="Назад (Ctrl+Z)">←</button><button id="redoBtn" title="Напред (Ctrl+Y)">→</button><button id="selectTool">↖ Избери</button><button id="wireTool">⌁ Жица</button><button id="rotateBtn">⟳ Ротирај</button><button id="deleteBtn" class="danger">⌫ Избриши</button>
   <button id="zoomOut">−</button><button id="zoomIn">＋</button><button id="fitBtn">Центрирај</button>
   <span class="hint" id="toolHint">Влечи компоненти · жица: клик на два пина</span>
+  <div class="actions">
+   <button id="newBtn">＋ Нов</button><button id="saveBtn">Зачувај</button><button id="loadBtn">Отвори</button>
+   <button class="primary" id="testBtn">▶ Тестирај</button>
+  </div>
  </div>
  <div class="stage" id="stage">
   <svg id="board" xmlns="http://www.w3.org/2000/svg">
@@ -86,7 +81,7 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
   </svg>
   <div id="empty"><div><b>Празна работна површина</b>Кликни компонента од лево или вчитај готов пример.<br><br><button id="exBtn2" class="primary">✨ Вчитај пример</button></div></div><div id="toast"></div>
  </div>
- <div class="bottom"><span id="counts">0 компоненти · 0 жици</span><span>ЖИЧЕР · работна површина</span></div>
+ <div class="bottom"><span id="counts">0 компоненти · 0 жици</span><span id="projectTitle">Лабораторија · Нов проект</span></div>
 </section>
 <aside class="right">
  <h3>Својства</h3>
@@ -657,4 +652,3 @@ draw();historyButtons();
 </script>
 </body>
 </html>
-```[cite: 2]
